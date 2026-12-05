@@ -12,8 +12,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600&display=swap">
 <style>
+/* Hallmark · theme: Formwork (cast) · genre: editorial · shape: app screen · signature: money left poured as one huge figure on a cast plate · v2.0.0
+ * critique: a port tally board; heavy, exact, one orange signal for the action */
 /* Layout: one-column phone app; sticky header, scrolling screen, fixed bottom tab bar, bottom sheets for editing */
 :root{
   --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#F0F1F4; --line:#E3E5EA;
@@ -188,6 +190,107 @@ nav.tabs .add svg{width:28px;height:28px}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
 .note{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* Formwork skin (chosen 5 Dec 2026) */
+:root{
+  --bg:oklch(74% 0.008 80); --surface:oklch(82% 0.007 80); --surface-2:oklch(77% 0.008 80); --line:oklch(18% 0.005 270);
+  --ink:oklch(18% 0.005 270); --muted:oklch(31.5% 0.008 80); --faint:oklch(40% 0.008 80);
+  --accent:oklch(66% 0.21 38); --accent-ink:oklch(18% 0.005 270); --accent-soft:oklch(77% 0.008 80);
+  --in:oklch(42% 0.11 150); --out:oklch(48% 0.19 30); --out-soft:oklch(80% 0.06 30);
+  --gold:oklch(66% 0.21 38); --rule:oklch(64% 0.01 80); --bar:oklch(18% 0.005 270);
+  --cat-bg:oklch(74% 0.008 80); --cat-ink:oklch(18% 0.005 270); --tabbar:oklch(18% 0.005 270); --tabbar-ink:oklch(82% 0.007 80);
+  --focus:oklch(42% 0.15 38); --shadow:none; --plate-shadow:6px 6px 0 var(--ink);
+  --f-body:"Archivo",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --f-display:"Oswald",-apple-system,system-ui,sans-serif;
+  --f-num:"Archivo Narrow","Archivo",-apple-system,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:oklch(20% 0.005 270); --surface:oklch(26% 0.006 80); --surface-2:oklch(30% 0.007 80); --line:oklch(78% 0.007 80);
+  --ink:oklch(90% 0.006 80); --muted:oklch(74% 0.008 80); --faint:oklch(64% 0.01 80);
+  --accent:oklch(70% 0.2 40); --accent-ink:oklch(16% 0.005 270); --accent-soft:oklch(30% 0.007 80);
+  --in:oklch(76% 0.12 150); --out:oklch(74% 0.14 30); --out-soft:oklch(34% 0.06 30);
+  --gold:oklch(70% 0.2 40); --rule:oklch(38% 0.008 80); --bar:oklch(78% 0.007 80);
+  --cat-bg:oklch(30% 0.007 80); --cat-ink:oklch(90% 0.006 80); --tabbar:oklch(12% 0.004 270); --tabbar-ink:oklch(82% 0.007 80);
+  --focus:oklch(78% 0.15 40); --plate-shadow:6px 6px 0 oklch(10% 0.004 270); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:oklch(20% 0.005 270); --surface:oklch(26% 0.006 80); --surface-2:oklch(30% 0.007 80); --line:oklch(78% 0.007 80);
+  --ink:oklch(90% 0.006 80); --muted:oklch(74% 0.008 80); --faint:oklch(64% 0.01 80);
+  --accent:oklch(70% 0.2 40); --accent-ink:oklch(16% 0.005 270); --accent-soft:oklch(30% 0.007 80);
+  --in:oklch(76% 0.12 150); --out:oklch(74% 0.14 30); --out-soft:oklch(34% 0.06 30);
+  --gold:oklch(70% 0.2 40); --rule:oklch(38% 0.008 80); --bar:oklch(78% 0.007 80);
+  --cat-bg:oklch(30% 0.007 80); --cat-ink:oklch(90% 0.006 80); --tabbar:oklch(12% 0.004 270); --tabbar-ink:oklch(82% 0.007 80);
+  --focus:oklch(78% 0.15 40); --plate-shadow:6px 6px 0 oklch(10% 0.004 270); color-scheme:dark}
+html,body{overflow-x:clip}
+body{font-size:16px}
+:focus-visible{outline:2px solid var(--focus)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+header.top{border-bottom:3px solid var(--ink);margin-bottom:16px;padding-block:12px 14px}
+.logo{border-radius:0}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase;line-height:1}
+.photo{border:3px solid var(--ink);box-shadow:none}
+.screen{gap:24px}
+.card{border-radius:0;border:0;border-top:3px solid var(--ink);background:none;padding:12px 0 0;box-shadow:none}
+.card h2{font-family:var(--font-display,var(--f-display));font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
+.card h2 .sub{font-family:var(--f-body);text-transform:none;font-size:14px}
+.label{font-size:14px;font-weight:500;color:var(--muted)}
+.hero{background:var(--surface);background-image:none;border:3px solid var(--ink);border-radius:0;box-shadow:var(--plate-shadow);padding:20px;margin-right:6px;gap:12px}
+.hero .big{font-family:var(--f-display);font-weight:700;font-size:clamp(52px,17vw,80px);line-height:1;margin-top:8px;overflow-wrap:break-word;min-width:0}
+.ledger div{height:46px;border-top:1px solid var(--rule)}
+.ledger div span{color:var(--ink)}
+.ledger div b{font-family:var(--f-num);font-weight:500;font-size:18px}
+.ledger div.total{border-top:3px solid var(--ink)}
+.ledger div.total b{font-weight:600}
+.hero-cta{gap:12px;margin-top:8px}
+.hero-cta button{border:3px solid var(--ink)!important;border-radius:0;height:52px;font-family:var(--f-display);font-weight:700;font-size:18px;text-transform:uppercase;transition:transform .1s ease}
+.hero-cta button:active{transform:translate(2px,2px)}
+.btn-out{background:var(--accent);color:var(--accent-ink)}
+.btn-in{background:var(--surface);color:var(--ink)}
+.monthbar h3{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase}
+.iconbtn{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
+.stat{border-radius:0;background:var(--surface);border:3px solid var(--ink)}
+.stat b{font-family:var(--f-num);font-weight:600;font-size:22px}
+.row{border-top:1px solid var(--rule)}
+.ico{border-radius:0}
+.ico.cat{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
+.ico .dir{border-radius:0;border-color:var(--bg)}
+.row .amt b{font-family:var(--f-num);font-weight:600;font-size:17px}
+.row .amt b.out{color:var(--ink)}
+.dayhead{color:var(--ink);font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.bf{border-radius:0;background:var(--surface);border:3px solid var(--ink);font-weight:600}
+.count-big b{font-family:var(--f-display);font-weight:700;font-size:96px;line-height:.9}
+.count-big span{color:var(--ink);font-weight:500}
+.track{height:18px;border-radius:0;background:var(--rule);margin:18px 0 12px}
+.track i{border-radius:0;background:var(--ink)}
+.track em{width:6px;height:26px;margin:-13px 0 0 -3px;border-radius:0;background:var(--accent);border:0}
+.count-line,.plane,.count-alt{color:var(--muted);font-size:14px}
+.bar-row .b{height:10px;border-radius:0;background:var(--rule)}
+.bar-row .b i{border-radius:0;background:var(--bar)}
+.bar-row:first-child .b i{background:var(--accent)}
+.bar-row .v{font-family:var(--f-num);font-weight:600}
+.chart .bar{fill:var(--faint)}
+.chart .bar.today{fill:var(--accent)}
+.chart .todot{fill:var(--ink)}
+.chart .grid{stroke:var(--rule)}
+.field label{color:var(--ink)}
+.field input,.field select{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
+.seg{border-radius:0;background:var(--surface-2);border:3px solid var(--ink);padding:3px}
+.seg button{border-radius:0;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--surface);box-shadow:none}
+.btn{border-radius:0;border:3px solid var(--ink);font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:17px;letter-spacing:0}
+.btn.ghost{background:var(--surface)}
+.btn.danger{background:var(--out-soft);color:var(--ink)}
+.btn.danger.sure{background:var(--out);color:var(--surface)}
+.chip{border-radius:0;border:2px solid var(--ink);background:var(--surface);font-weight:500}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+nav.tabs{background:var(--tabbar);border-top:0}
+nav.tabs button{color:var(--tabbar-ink);font-size:12px}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs .add span{border-radius:0;width:56px;height:52px;background:var(--accent);color:var(--accent-ink)}
+.sheet{border-radius:0;border-top:3px solid var(--ink);background:var(--bg)}
+.sheet .grab{border-radius:0;background:var(--ink)}
+.sheet h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:24px}
+.toast{border-radius:0;border:3px solid var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body>
 <div class="app">
@@ -596,7 +699,7 @@ function countdownCard(){
     const pct=Math.min(100,Math.max(0,passed/total*100));
     const pl=(n,w)=>n+" "+w+(n===1?"":"s");
     body=`<div class="count-big"><b class="num">${toGo}</b><span>days to go</span></div>
-    <div class="count-alt num">${pl(mo,"month")} ${pl(rd,"day")} · ${pl(Math.floor(toGo/7),"week")} ${pl(toGo%7,"day")}</div>
+    <div class="count-alt num">${pl(mo,"month")} ${pl(rd,"day")}, or ${pl(Math.floor(toGo/7),"week")} ${pl(toGo%7,"day")}</div>
     <div class="track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i><em style="left:${pct}%"></em></div>
     <div class="count-line num"><span>${passed} of ${total} days passed</span><span>${Math.round(pct)}%</span></div>`;
   }
