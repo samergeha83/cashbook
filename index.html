@@ -11,8 +11,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script>try{document.documentElement.dataset.skin=JSON.parse(localStorage.getItem("jeha-cashbook-skin")||"null")||"formwork"}catch(e){document.documentElement.dataset.skin="formwork"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Oswald:wght@600;700&family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;800&family=Fredoka:wght@400;500;600&display=swap">
 <style>
 /* Hallmark · theme: Formwork (cast) · genre: editorial · shape: app screen · signature: money left poured as one huge figure on a cast plate · v2.0.0
  * critique: a port tally board; heavy, exact, one orange signal for the action */
@@ -191,8 +192,8 @@ nav.tabs .add svg{width:28px;height:28px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
 .note{font-size:13px;color:var(--muted);line-height:1.5}
 
-/* Formwork skin (chosen 5 Dec 2026) */
-:root{
+/* Formwork skin, picked in Settings */
+:root[data-skin="formwork"]{
   --bg:oklch(74% 0.008 80); --surface:oklch(82% 0.007 80); --surface-2:oklch(77% 0.008 80); --line:oklch(18% 0.005 270);
   --ink:oklch(18% 0.005 270); --muted:oklch(31.5% 0.008 80); --faint:oklch(40% 0.008 80);
   --accent:oklch(66% 0.21 38); --accent-ink:oklch(18% 0.005 270); --accent-soft:oklch(77% 0.008 80);
@@ -204,7 +205,7 @@ nav.tabs .add svg{width:28px;height:28px}
   --f-display:"Oswald",-apple-system,system-ui,sans-serif;
   --f-num:"Archivo Narrow","Archivo",-apple-system,system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){:root[data-skin="formwork"]:not([data-theme="light"]){
   --bg:oklch(20% 0.005 270); --surface:oklch(26% 0.006 80); --surface-2:oklch(30% 0.007 80); --line:oklch(78% 0.007 80);
   --ink:oklch(90% 0.006 80); --muted:oklch(74% 0.008 80); --faint:oklch(64% 0.01 80);
   --accent:oklch(70% 0.2 40); --accent-ink:oklch(16% 0.005 270); --accent-soft:oklch(30% 0.007 80);
@@ -212,7 +213,7 @@ nav.tabs .add svg{width:28px;height:28px}
   --gold:oklch(70% 0.2 40); --rule:oklch(38% 0.008 80); --bar:oklch(78% 0.007 80);
   --cat-bg:oklch(30% 0.007 80); --cat-ink:oklch(90% 0.006 80); --tabbar:oklch(12% 0.004 270); --tabbar-ink:oklch(82% 0.007 80);
   --focus:oklch(78% 0.15 40); --plate-shadow:6px 6px 0 oklch(10% 0.004 270); color-scheme:dark}}
-:root[data-theme="dark"]{
+:root[data-skin="formwork"][data-theme="dark"]{
   --bg:oklch(20% 0.005 270); --surface:oklch(26% 0.006 80); --surface-2:oklch(30% 0.007 80); --line:oklch(78% 0.007 80);
   --ink:oklch(90% 0.006 80); --muted:oklch(74% 0.008 80); --faint:oklch(64% 0.01 80);
   --accent:oklch(70% 0.2 40); --accent-ink:oklch(16% 0.005 270); --accent-soft:oklch(30% 0.007 80);
@@ -221,76 +222,145 @@ nav.tabs .add svg{width:28px;height:28px}
   --cat-bg:oklch(30% 0.007 80); --cat-ink:oklch(90% 0.006 80); --tabbar:oklch(12% 0.004 270); --tabbar-ink:oklch(82% 0.007 80);
   --focus:oklch(78% 0.15 40); --plate-shadow:6px 6px 0 oklch(10% 0.004 270); color-scheme:dark}
 html,body{overflow-x:clip}
-body{font-size:16px}
-:focus-visible{outline:2px solid var(--focus)}
-.num{font-variant-numeric:tabular-nums lining-nums}
-header.top{border-bottom:3px solid var(--ink);margin-bottom:16px;padding-block:12px 14px}
-.logo{border-radius:0}
-.brand h1{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase;line-height:1}
-.photo{border:3px solid var(--ink);box-shadow:none}
-.screen{gap:24px}
-.card{border-radius:0;border:0;border-top:3px solid var(--ink);background:none;padding:12px 0 0;box-shadow:none}
-.card h2{font-family:var(--font-display,var(--f-display));font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
-.card h2 .sub{font-family:var(--f-body);text-transform:none;font-size:14px}
-.label{font-size:14px;font-weight:500;color:var(--muted)}
-.hero{background:var(--surface);background-image:none;border:3px solid var(--ink);border-radius:0;box-shadow:var(--plate-shadow);padding:20px;margin-right:6px;gap:12px}
-.hero .big{font-family:var(--f-display);font-weight:700;font-size:clamp(52px,17vw,80px);line-height:1;margin-top:8px;overflow-wrap:break-word;min-width:0}
-.ledger div{height:46px;border-top:1px solid var(--rule)}
-.ledger div span{color:var(--ink)}
-.ledger div b{font-family:var(--f-num);font-weight:500;font-size:18px}
-.ledger div.total{border-top:3px solid var(--ink)}
-.ledger div.total b{font-weight:600}
-.hero-cta{gap:12px;margin-top:8px}
-.hero-cta button{border:3px solid var(--ink)!important;border-radius:0;height:52px;font-family:var(--f-display);font-weight:700;font-size:18px;text-transform:uppercase;transition:transform .1s ease}
-.hero-cta button:active{transform:translate(2px,2px)}
-.btn-out{background:var(--accent);color:var(--accent-ink)}
-.btn-in{background:var(--surface);color:var(--ink)}
-.monthbar h3{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase}
-.iconbtn{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
-.stat{border-radius:0;background:var(--surface);border:3px solid var(--ink)}
-.stat b{font-family:var(--f-num);font-weight:600;font-size:22px}
-.row{border-top:1px solid var(--rule)}
-.ico{border-radius:0}
-.ico.cat{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
-.ico .dir{border-radius:0;border-color:var(--bg)}
-.row .amt b{font-family:var(--f-num);font-weight:600;font-size:17px}
-.row .amt b.out{color:var(--ink)}
-.dayhead{color:var(--ink);font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:6px}
-.bf{border-radius:0;background:var(--surface);border:3px solid var(--ink);font-weight:600}
-.count-big b{font-family:var(--f-display);font-weight:700;font-size:96px;line-height:.9}
-.count-big span{color:var(--ink);font-weight:500}
-.track{height:18px;border-radius:0;background:var(--rule);margin:18px 0 12px}
-.track i{border-radius:0;background:var(--ink)}
-.track em{width:6px;height:26px;margin:-13px 0 0 -3px;border-radius:0;background:var(--accent);border:0}
-.count-line,.plane,.count-alt{color:var(--muted);font-size:14px}
-.bar-row .b{height:10px;border-radius:0;background:var(--rule)}
-.bar-row .b i{border-radius:0;background:var(--bar)}
-.bar-row:first-child .b i{background:var(--accent)}
-.bar-row .v{font-family:var(--f-num);font-weight:600}
-.chart .bar{fill:var(--faint)}
-.chart .bar.today{fill:var(--accent)}
-.chart .todot{fill:var(--ink)}
-.chart .grid{stroke:var(--rule)}
-.field label{color:var(--ink)}
-.field input,.field select{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
-.seg{border-radius:0;background:var(--surface-2);border:3px solid var(--ink);padding:3px}
-.seg button{border-radius:0;color:var(--ink)}
-.seg button.on{background:var(--ink);color:var(--surface);box-shadow:none}
-.btn{border-radius:0;border:3px solid var(--ink);font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:17px;letter-spacing:0}
-.btn.ghost{background:var(--surface)}
-.btn.danger{background:var(--out-soft);color:var(--ink)}
-.btn.danger.sure{background:var(--out);color:var(--surface)}
-.chip{border-radius:0;border:2px solid var(--ink);background:var(--surface);font-weight:500}
-.chip.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-nav.tabs{background:var(--tabbar);border-top:0}
-nav.tabs button{color:var(--tabbar-ink);font-size:12px}
-nav.tabs button.on{color:var(--accent)}
-nav.tabs .add span{border-radius:0;width:56px;height:52px;background:var(--accent);color:var(--accent-ink)}
-.sheet{border-radius:0;border-top:3px solid var(--ink);background:var(--bg)}
-.sheet .grab{border-radius:0;background:var(--ink)}
-.sheet h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:24px}
-.toast{border-radius:0;border:3px solid var(--accent)}
+:root[data-skin="formwork"] body{font-size:16px}
+:root[data-skin="formwork"] :focus-visible{outline:2px solid var(--focus)}
+:root[data-skin="formwork"] .num{font-variant-numeric:tabular-nums lining-nums}
+:root[data-skin="formwork"] header.top{border-bottom:3px solid var(--ink);margin-bottom:16px;padding-block:12px 14px}
+:root[data-skin="formwork"] .logo{border-radius:0}
+:root[data-skin="formwork"] .brand h1{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase;line-height:1}
+:root[data-skin="formwork"] .photo{border:3px solid var(--ink);box-shadow:none}
+:root[data-skin="formwork"] .screen{gap:24px}
+:root[data-skin="formwork"] .card{border-radius:0;border:0;border-top:3px solid var(--ink);background:none;padding:12px 0 0;box-shadow:none}
+:root[data-skin="formwork"] .card h2{font-family:var(--font-display,var(--f-display));font-weight:700;font-size:22px;text-transform:uppercase;line-height:1.05}
+:root[data-skin="formwork"] .card h2 .sub{font-family:var(--f-body);text-transform:none;font-size:14px}
+:root[data-skin="formwork"] .label{font-size:14px;font-weight:500;color:var(--muted)}
+:root[data-skin="formwork"] .hero{background:var(--surface);background-image:none;border:3px solid var(--ink);border-radius:0;box-shadow:var(--plate-shadow);padding:20px;margin-right:6px;gap:12px}
+:root[data-skin="formwork"] .hero .big{font-family:var(--f-display);font-weight:700;font-size:clamp(52px,17vw,80px);line-height:1;margin-top:8px;overflow-wrap:break-word;min-width:0}
+:root[data-skin="formwork"] .ledger div{height:46px;border-top:1px solid var(--rule)}
+:root[data-skin="formwork"] .ledger div span{color:var(--ink)}
+:root[data-skin="formwork"] .ledger div b{font-family:var(--f-num);font-weight:500;font-size:18px}
+:root[data-skin="formwork"] .ledger div.total{border-top:3px solid var(--ink)}
+:root[data-skin="formwork"] .ledger div.total b{font-weight:600}
+:root[data-skin="formwork"] .hero-cta{gap:12px;margin-top:8px}
+:root[data-skin="formwork"] .hero-cta button{border:3px solid var(--ink)!important;border-radius:0;height:52px;font-family:var(--f-display);font-weight:700;font-size:18px;text-transform:uppercase;transition:transform .1s ease}
+:root[data-skin="formwork"] .hero-cta button:active{transform:translate(2px,2px)}
+:root[data-skin="formwork"] .btn-out{background:var(--accent);color:var(--accent-ink)}
+:root[data-skin="formwork"] .btn-in{background:var(--surface);color:var(--ink)}
+:root[data-skin="formwork"] .monthbar h3{font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase}
+:root[data-skin="formwork"] .iconbtn{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
+:root[data-skin="formwork"] .stat{border-radius:0;background:var(--surface);border:3px solid var(--ink)}
+:root[data-skin="formwork"] .stat b{font-family:var(--f-num);font-weight:600;font-size:22px}
+:root[data-skin="formwork"] .row{border-top:1px solid var(--rule)}
+:root[data-skin="formwork"] .ico{border-radius:0}
+:root[data-skin="formwork"] .ico.cat{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
+:root[data-skin="formwork"] .ico .dir{border-radius:0;border-color:var(--bg)}
+:root[data-skin="formwork"] .row .amt b{font-family:var(--f-num);font-weight:600;font-size:17px}
+:root[data-skin="formwork"] .row .amt b.out{color:var(--ink)}
+:root[data-skin="formwork"] .dayhead{color:var(--ink);font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:6px}
+:root[data-skin="formwork"] .bf{border-radius:0;background:var(--surface);border:3px solid var(--ink);font-weight:600}
+:root[data-skin="formwork"] .count-big b{font-family:var(--f-display);font-weight:700;font-size:96px;line-height:.9}
+:root[data-skin="formwork"] .count-big span{color:var(--ink);font-weight:500}
+:root[data-skin="formwork"] .track{height:18px;border-radius:0;background:var(--rule);margin:18px 0 12px}
+:root[data-skin="formwork"] .track i{border-radius:0;background:var(--ink)}
+:root[data-skin="formwork"] .track em{width:6px;height:26px;margin:-13px 0 0 -3px;border-radius:0;background:var(--accent);border:0}
+:root[data-skin="formwork"] .count-line,:root[data-skin="formwork"] .plane,:root[data-skin="formwork"] .count-alt{color:var(--muted);font-size:14px}
+:root[data-skin="formwork"] .bar-row .b{height:10px;border-radius:0;background:var(--rule)}
+:root[data-skin="formwork"] .bar-row .b i{border-radius:0;background:var(--bar)}
+:root[data-skin="formwork"] .bar-row:first-child .b i{background:var(--accent)}
+:root[data-skin="formwork"] .bar-row .v{font-family:var(--f-num);font-weight:600}
+:root[data-skin="formwork"] .chart .bar{fill:var(--faint)}
+:root[data-skin="formwork"] .chart .bar.today{fill:var(--accent)}
+:root[data-skin="formwork"] .chart .todot{fill:var(--ink)}
+:root[data-skin="formwork"] .chart .grid{stroke:var(--rule)}
+:root[data-skin="formwork"] .field label{color:var(--ink)}
+:root[data-skin="formwork"] .field input,:root[data-skin="formwork"] .field select{border:3px solid var(--ink);border-radius:0;background:var(--surface)}
+:root[data-skin="formwork"] .seg{border-radius:0;background:var(--surface-2);border:3px solid var(--ink);padding:3px}
+:root[data-skin="formwork"] .seg button{border-radius:0;color:var(--ink)}
+:root[data-skin="formwork"] .seg button.on{background:var(--ink);color:var(--surface);box-shadow:none}
+:root[data-skin="formwork"] .btn{border-radius:0;border:3px solid var(--ink);font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:17px;letter-spacing:0}
+:root[data-skin="formwork"] .btn.ghost{background:var(--surface)}
+:root[data-skin="formwork"] .btn.danger{background:var(--out-soft);color:var(--ink)}
+:root[data-skin="formwork"] .btn.danger.sure{background:var(--out);color:var(--surface)}
+:root[data-skin="formwork"] .chip{border-radius:0;border:2px solid var(--ink);background:var(--surface);font-weight:500}
+:root[data-skin="formwork"] .chip.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+:root[data-skin="formwork"] nav.tabs{background:var(--tabbar);border-top:0}
+:root[data-skin="formwork"] nav.tabs button{color:var(--tabbar-ink);font-size:12px}
+:root[data-skin="formwork"] nav.tabs button.on{color:var(--accent)}
+:root[data-skin="formwork"] nav.tabs .add span{border-radius:0;width:56px;height:52px;background:var(--accent);color:var(--accent-ink)}
+:root[data-skin="formwork"] .sheet{border-radius:0;border-top:3px solid var(--ink);background:var(--bg)}
+:root[data-skin="formwork"] .sheet .grab{border-radius:0;background:var(--ink)}
+:root[data-skin="formwork"] .sheet h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:24px}
+:root[data-skin="formwork"] .toast{border-radius:0;border:3px solid var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Theme swatches */
+:root{--sw-summer-a:oklch(72% 0.13 210);--sw-summer-b:oklch(90% 0.1 85);--sw-teen-a:oklch(62% 0.22 350);--sw-teen-b:oklch(88% 0.18 125);--sw-form-a:oklch(18% 0.005 270);--sw-form-b:oklch(66% 0.21 38);--sw-simple-a:oklch(100% 0 0);--sw-simple-b:oklch(30% 0.1 270);--sw-navy-a:oklch(27% 0.09 270);--sw-navy-b:oklch(70% 0.12 75)}
+.skins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.skinpick{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:500;text-align:left;min-height:52px}
+.skinpick.on{border:2px solid var(--accent);padding:9px}
+.skinpick .sw{width:28px;height:28px;flex:none;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 0);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-skin="formwork"] .skinpick{border-radius:0;border:2px solid var(--ink)}
+:root[data-skin="formwork"] .skinpick.on{border:3px solid var(--accent);padding:8px}
+
+/* Simple skin: base colours, one plain font, no ruled lines */
+:root[data-skin="simple"]{--f-body:"Inter",-apple-system,system-ui,sans-serif}
+:root[data-skin="simple"] .hero{background-image:none;padding:20px}
+:root[data-skin="simple"] .hero .big{font-weight:600;font-size:46px}
+:root[data-skin="simple"] .ledger div{border-top:0;height:30px}
+:root[data-skin="simple"] .ledger div.total{border-top:1px solid var(--line);height:40px}
+:root[data-skin="simple"] .card,:root[data-skin="simple"] .hero{border:0}
+:root[data-skin="simple"] .ico .dir{display:none}
+:root[data-skin="simple"] .track em{display:none}
+
+/* Summer vibes: sand, sea and sun, always light */
+html:root[data-skin="summer"]{color-scheme:light;
+  --bg:oklch(96.5% 0.025 85); --surface:oklch(99.5% 0.006 85); --surface-2:oklch(94% 0.03 85); --line:oklch(90% 0.03 85);
+  --ink:oklch(27% 0.05 230); --muted:oklch(47% 0.05 230); --faint:oklch(62% 0.04 230);
+  --accent:oklch(55% 0.12 215); --accent-ink:oklch(99% 0.005 85); --accent-soft:oklch(92% 0.05 200);
+  --in:oklch(52% 0.12 165); --out:oklch(58% 0.17 35); --out-soft:oklch(93% 0.05 40);
+  --gold:oklch(72% 0.16 45); --rule:oklch(91% 0.03 85); --bar:oklch(85% 0.06 200);
+  --cat-bg:oklch(94% 0.04 200); --cat-ink:oklch(45% 0.1 215); --sun:oklch(91% 0.11 90);
+  --f-body:"Nunito",-apple-system,system-ui,sans-serif; --shadow:0 2px 0 oklch(90% 0.03 85)}
+:root[data-skin="summer"] .card,:root[data-skin="summer"] .hero{border-radius:24px;border:0}
+:root[data-skin="summer"] .hero{background:var(--sun);background-image:none;padding:22px}
+:root[data-skin="summer"] .hero .big{font-weight:800;font-size:50px;color:var(--ink)}
+:root[data-skin="summer"] .ledger div{border-top:1px solid oklch(84% 0.09 85)}
+:root[data-skin="summer"] .brand h1,:root[data-skin="summer"] .card h2{font-weight:800}
+:root[data-skin="summer"] .hero-cta button,:root[data-skin="summer"] .btn{border-radius:999px}
+:root[data-skin="summer"] .btn-out{background:var(--gold);border-color:var(--gold)!important;color:var(--ink)}
+:root[data-skin="summer"] .btn-in{background:var(--surface);border-color:var(--surface)!important}
+:root[data-skin="summer"] .count-big b{font-weight:800;color:var(--accent)}
+:root[data-skin="summer"] .track{height:10px;border-radius:5px;background:var(--accent-soft)}
+:root[data-skin="summer"] .track i{border-radius:5px}
+:root[data-skin="summer"] .ico{border-radius:50%}
+:root[data-skin="summer"] nav.tabs .add span{border-radius:50%;background:var(--gold);color:var(--ink)}
+
+/* Teen vibe: lavender, hot pink and lime, chunky and round, always light */
+html:root[data-skin="teen"]{color-scheme:light;
+  --bg:oklch(95.5% 0.03 305); --surface:oklch(99.5% 0.005 305); --surface-2:oklch(93% 0.04 305); --line:oklch(88% 0.05 305);
+  --ink:oklch(26% 0.09 305); --muted:oklch(46% 0.08 305); --faint:oklch(62% 0.06 305);
+  --accent:oklch(60% 0.23 355); --accent-ink:oklch(99.5% 0.005 305); --accent-soft:oklch(92% 0.06 355);
+  --in:oklch(50% 0.14 155); --out:oklch(55% 0.2 25); --out-soft:oklch(93% 0.05 20);
+  --gold:oklch(89% 0.19 125); --rule:oklch(90% 0.04 305); --bar:oklch(80% 0.1 355);
+  --cat-bg:oklch(93% 0.05 355); --cat-ink:oklch(50% 0.2 355); --lime-ink:oklch(26% 0.09 305);
+  --f-body:"Fredoka",-apple-system,system-ui,sans-serif; --shadow:0 4px 0 oklch(88% 0.05 305)}
+:root[data-skin="teen"] .card,:root[data-skin="teen"] .hero{border-radius:28px;border:2px solid var(--line)}
+:root[data-skin="teen"] .hero{background:var(--accent);background-image:none;border-color:var(--accent);color:var(--accent-ink);padding:22px}
+:root[data-skin="teen"] .hero .label,:root[data-skin="teen"] .hero .ledger div span{color:oklch(94% 0.04 355)}
+:root[data-skin="teen"] .hero .big{font-weight:600;font-size:54px;color:var(--accent-ink)}
+:root[data-skin="teen"] .hero .ledger div{border-top:2px dashed oklch(78% 0.13 355)}
+:root[data-skin="teen"] .brand h1,:root[data-skin="teen"] .card h2{font-weight:600}
+:root[data-skin="teen"] .hero-cta button,:root[data-skin="teen"] .btn,:root[data-skin="teen"] .chip{border-radius:999px}
+:root[data-skin="teen"] .btn-out{background:var(--gold);border-color:var(--gold)!important;color:var(--lime-ink)}
+:root[data-skin="teen"] .btn-in{background:var(--accent-ink);border-color:var(--accent-ink)!important;color:var(--accent)}
+:root[data-skin="teen"] .count-big b{font-weight:600;color:var(--accent);font-size:56px}
+:root[data-skin="teen"] .track{height:14px;border-radius:7px;background:var(--surface-2)}
+:root[data-skin="teen"] .track i{border-radius:7px;background:var(--accent)}
+:root[data-skin="teen"] .track em{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--gold);border:3px solid var(--surface)}
+:root[data-skin="teen"] .ico{border-radius:14px}
+:root[data-skin="teen"] nav.tabs .add span{border-radius:50%;background:var(--accent)}
+:root[data-skin="teen"] nav.tabs button.on{color:var(--accent)}
+
 </style>
 </head><body>
 <div class="app">
@@ -783,9 +853,14 @@ function dailyChart(m){
   return `<div class="chartwrap">${s}</svg></div>`;
 }
 
+const SKINS=[["summer","Summer vibes","summer"],["teen","Teen vibe","teen"],["formwork","Formwork","form"],["simple","Simple","simple"],["navy","Jeha navy","navy"]];
 function settingsView(){
-  const st=S.settings;
+  const st=S.settings,cur=document.documentElement.dataset.skin||"formwork";
   return `<section class="card">
+    <h2>Theme <span class="sub">Just for this phone</span></h2>
+    <div class="skins">${SKINS.map(([v,n,w])=>`<button class="skinpick ${cur===v?"on":""}" data-act="skin" data-v="${v}" aria-pressed="${cur===v}"><span class="sw" style="--a:var(--sw-${w}-a);--b:var(--sw-${w}-b)"></span>${n}</button>`).join("")}</div>
+  </section>
+  <section class="card">
     <h2>Family</h2>
     <form class="form" id="settingsForm">
       <div class="field"><label for="sFamily">Name shown at the top</label><input id="sFamily" value="${esc(st.family)}" maxlength="40"></div>
@@ -891,6 +966,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="close-btn")closeSheet();
   else if(a==="add-out"||a==="add-in"){openEntry(null);const b=document.querySelector(`#entryForm [data-type="${a==="add-in"?"in":"out"}"]`);b&&b.click()}
   else if(a==="refresh"){refresh(false)}
+  else if(a==="skin"){const v=t.dataset.v;document.documentElement.dataset.skin=v;lsSet("jeha-cashbook-skin",v);render();const n=SKINS.find(x=>x[0]===v);toast("Theme: "+(n?n[1]:v))}
   else if(a==="prev"){S.month=shiftMonth(S.month,-1);render()}
   else if(a==="next"){S.month=shiftMonth(S.month,1);render()}
   else if(a==="photo")$("#photoInput").click();
