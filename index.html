@@ -543,11 +543,19 @@ async function pull(useEtag){
   if(!text&&j.size>0){const r2=await fetch(API+"?t="+Date.now(),{cache:"no-store",headers:hdrs({Accept:"application/vnd.github.raw+json"})});if(!r2.ok)throw httpErr(r2);text=await r2.text()}
   SHA=j.sha;
   const d=JSON.parse(text||"{}");
-  return{entries:Array.isArray(d.entries)?d.entries:[],settings:{...DEFAULT_SETTINGS,...(d.settings||{})}};
+  return{entries:Array.isArray(d.entries)?d.entries:[],settings:{...DEFAULT_SETTINGS,...(d.settings||{})},agenda:Array.isArray(d.agenda)?d.agenda:null};
 }
-/* Agenda is private: it lives only on this phone and is never sent to the shared family file. */
+/* Agenda: a parent's agenda lives only on their phone. A kid's agenda is also saved in the kid's own book,
+   so Mum and Dad can read it (read only). It never goes into the family file. */
 async function refreshAgenda(){checkReminders()}
-async function mutateAgenda(fn){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render()}
+let agSynced=false;
+async function mutateAgenda(fn,label){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render();
+  if(KID&&KEY){const snap=S.agenda.map(x=>({...x}));await mutate(d=>{d.agenda=snap},label||"Agenda update")}}
+function syncKidAgenda(d){
+  if(!KID||agSynced||!d)return;agSynced=true;
+  if(d.agenda&&!S.agenda.length){S.agenda=d.agenda;lsSet(AG_CACHE,S.agenda);render()}
+  else if(S.agenda.length&&JSON.stringify(d.agenda||[])!==JSON.stringify(S.agenda)){const snap=S.agenda.map(x=>({...x}));mutate(dd=>{dd.agenda=snap},"Agenda sync").catch(()=>{agSynced=false})}
+}
 const KD={};
 async function pullKids(){
   if(KID||!KEY)return;
@@ -556,7 +564,7 @@ async function pullKids(){
       if(!r.ok){KD[id]={missing:true};return}
       const j=await r.json();let t=j.content?b64dec(j.content):"";
       if(!t&&j.size>0){const r2=await fetch("https://api.github.com/repos/"+OWNER+"/cashbook-"+id+"/contents/data.json?t="+Date.now(),{cache:"no-store",headers:hdrs({Accept:"application/vnd.github.raw+json"})});t=r2.ok?await r2.text():""}
-      const d=JSON.parse(t||"{}");KD[id]={entries:Array.isArray(d.entries)?d.entries:[]}}
+      const d=JSON.parse(t||"{}");KD[id]={entries:Array.isArray(d.entries)?d.entries:[],agenda:Array.isArray(d.agenda)?d.agenda:[]}}
     catch(e){KD[id]=KD[id]||{missing:true}}
   }));
   if(S.tab==="home"||S.tab==="kids")render();
@@ -573,8 +581,11 @@ function kidsView(){
     if(!k)return `<section class="card"><h2>${esc(n)}</h2><p class="note" style="margin:0">${KD[id]&&KD[id].missing?esc(n)+"'s pocket-money book isn't set up yet.":"Loading…"}</p></section>`;
     return `<section class="card"><h2>${esc(n)} <span class="sub">read only</span></h2>
       <div class="ledger num"><div class="total"><span>Money left</span><b>${money(k.bal)}</b></div><div><span>Received this month</span><b>${money(k.inM)}</b></div><div><span>Spent this month</span><b>${money(k.outM)}</b></div></div>
-      <div class="list" style="margin-top:8px">${k.list.slice(0,8).map(e=>`<div class="row">${iconFor(e.desc,e.type)}<span class="mid"><b>${esc(e.desc||"")}</b><span>${esc(prettyDate(e.date))}</span></span><span class="amt"><b class="num ${e.type}">${money(e.type==="in"?+e.amount:-e.amount,true)}</b></span></div>`).join("")||`<div class="empty">No entries yet.</div>`}</div></section>`}).join("");
+      ${kidAgenda(id)}<h3 class="sub" style="margin:12px 0 4px">Money in and out</h3><div class="list">${k.list.slice(0,8).map(e=>`<div class="row">${iconFor(e.desc,e.type)}<span class="mid"><b>${esc(e.desc||"")}</b><span>${esc(prettyDate(e.date))}</span></span><span class="amt"><b class="num ${e.type}">${money(e.type==="in"?+e.amount:-e.amount,true)}</b></span></div>`).join("")||`<div class="empty">No entries yet.</div>`}</div></section>`}).join("");
 }
+function kidAgenda(id){const t=todayISO();const up=((KD[id]||{}).agenda||[]).filter(a=>!a.done&&a.date>=t).sort(agSort).slice(0,6);
+  if(!up.length)return "";
+  return `<h3 class="sub" style="margin:12px 0 4px">Agenda</h3><div class="list">${up.map(a=>`<div class="row"><span class="mid"><b>${esc(a.title)}</b><span>${esc(prettyDate(a.date))}${a.time?" at "+esc(a.time):""}</span></span></div>`).join("")}</div>`}
 const MINE=new Set();
 function announceNew(d){
   if(!S.loaded)return;
@@ -588,7 +599,7 @@ function applyData(d){S.entries=d.entries;S.settings=d.settings;S.loaded=true;pe
 async function refresh(loud){
   if(!KEY||pulling||writing)return;
   pulling=true;
-  try{const d=await pull(!loud);S.mode="shared";if(d){announceNew(d);applyData(d)}else render();if(loud)toast("Up to date")}
+  try{const d=await pull(!loud);S.mode="shared";if(d){announceNew(d);applyData(d);syncKidAgenda(d)}else render();if(loud)toast("Up to date")}
   catch(e){S.mode=(e.status===401||e.status===403||e.status===404)?"badkey":"offline";render();if(loud)toast(failMsg(e))}
   finally{pulling=false}
 }
@@ -600,7 +611,7 @@ async function mutate(fn,label){
   try{
     for(let i=0;i<6;i++){
       const d=await pull(false);fn(d);
-      const r=await fetch(API,{method:"PUT",headers:hdrs({"Content-Type":"application/json"}),body:JSON.stringify({message:label,content:b64enc(JSON.stringify({entries:d.entries,settings:d.settings},null,1)),sha:SHA})});
+      const r=await fetch(API,{method:"PUT",headers:hdrs({"Content-Type":"application/json"}),body:JSON.stringify({message:label,content:b64enc(JSON.stringify(KID?{entries:d.entries,settings:d.settings,agenda:d.agenda||[]}:{entries:d.entries,settings:d.settings},null,1)),sha:SHA})});
       if(r.ok){const j=await r.json();SHA=j.content&&j.content.sha;ETAG=null;S.mode="shared";applyData(d);return}
       if(r.status===409||r.status===422){await new Promise(res=>setTimeout(res,500+Math.random()*900));continue}
       throw httpErr(r);
@@ -1074,7 +1085,7 @@ function agendaView(){
   </section>
   <section class="card">
     <h2>To do <button class="chip" data-act="ag-add">Add</button></h2>
-    <p class="note" style="margin:-4px 0 8px">Private: only this phone sees your agenda.</p>
+    <p class="note" style="margin:-4px 0 8px">${KID?"Mum and Dad can see your agenda (they can't change it).":"Private: only this phone sees your agenda."}</p>
     <div>${items.length?items.map(a=>agItem(a,false)).join(""):`<div class="empty">Nothing on this day.<button class="btn" data-act="ag-add">Add to agenda</button></div>`}</div>
   </section>
   ${soon.length?`<section class="card"><h2>Coming up</h2><div>${soon.map(a=>agItem(a,true)).join("")}</div></section>`:""}
