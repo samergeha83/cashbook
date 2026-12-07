@@ -294,7 +294,7 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Theme swatches */
-:root{--sw-summer-a:oklch(72% 0.13 210);--sw-summer-b:oklch(90% 0.1 85);--sw-teen-a:oklch(62% 0.22 350);--sw-teen-b:oklch(88% 0.18 125);--sw-form-a:oklch(18% 0.005 270);--sw-form-b:oklch(66% 0.21 38);--sw-simple-a:oklch(100% 0 0);--sw-simple-b:oklch(30% 0.1 270);--sw-navy-a:oklch(27% 0.09 270);--sw-navy-b:oklch(70% 0.12 75)}
+:root{--sw-summer-a:oklch(72% 0.13 210);--sw-summer-b:oklch(90% 0.1 85);--sw-teen-a:oklch(62% 0.22 350);--sw-teen-b:oklch(88% 0.18 125);--sw-form-a:oklch(18% 0.005 270);--sw-form-b:oklch(66% 0.21 38);--sw-simple-a:oklch(100% 0 0);--sw-simple-b:oklch(30% 0.1 270);--sw-madrid-a:oklch(99% 0.003 90);--sw-madrid-b:oklch(76% 0.13 85);--sw-navy-a:oklch(27% 0.09 270);--sw-navy-b:oklch(70% 0.12 75)}
 .skins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .skinpick{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:500;text-align:left;min-height:52px}
 .skinpick.on{border:2px solid var(--accent);padding:9px}
@@ -380,6 +380,32 @@ html:root[data-skin="teen"]{color-scheme:light;
 .bell{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:2px}
 :root[data-skin="formwork"] .agcheck,:root[data-skin="formwork"] .daybar input{border-radius:0;border:3px solid var(--ink)}
 :root[data-skin="summer"] .agcheck,:root[data-skin="teen"] .agcheck{border-radius:50%}
+
+/* Madrid whites: all-white kit, gold trim, royal purple, always light */
+html:root[data-skin="madrid"]{color-scheme:light;
+  --bg:oklch(97.5% 0.003 280); --surface:oklch(100% 0 0); --surface-2:oklch(96% 0.006 280); --line:oklch(91% 0.01 280);
+  --ink:oklch(22% 0.06 285); --muted:oklch(45% 0.04 285); --faint:oklch(60% 0.03 285);
+  --accent:oklch(38% 0.16 290); --accent-ink:oklch(100% 0 0); --accent-soft:oklch(94% 0.03 290);
+  --in:oklch(50% 0.12 155); --out:oklch(52% 0.18 25); --out-soft:oklch(94% 0.04 25);
+  --gold:oklch(76% 0.13 85); --rule:oklch(92% 0.01 280); --bar:oklch(85% 0.05 290);
+  --cat-bg:oklch(95% 0.02 290); --cat-ink:oklch(38% 0.16 290); --royal:oklch(30% 0.13 290);
+  --f-body:"Archivo",-apple-system,system-ui,sans-serif; --f-display:"Oswald",-apple-system,system-ui,sans-serif; --shadow:0 1px 2px oklch(22% 0.06 285 / .06)}
+:root[data-skin="madrid"] .card{border-radius:14px;border:1px solid var(--line)}
+:root[data-skin="madrid"] .hero{background:var(--surface);background-image:none;border:1px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:20px}
+:root[data-skin="madrid"] .hero .big{font-family:var(--f-display);font-weight:700;font-size:58px;color:var(--royal)}
+:root[data-skin="madrid"] .brand h1,:root[data-skin="madrid"] .card h2,:root[data-skin="madrid"] .count-big b,:root[data-skin="madrid"] .monthbar h3,:root[data-skin="madrid"] .sheet h2{font-family:var(--f-display);font-weight:600}
+:root[data-skin="madrid"] .count-big b{font-size:52px;color:var(--royal)}
+:root[data-skin="madrid"] .ledger div.total{border-top:2px solid var(--gold)}
+:root[data-skin="madrid"] .btn-out{background:var(--royal);border-color:var(--royal)!important;color:var(--accent-ink)}
+:root[data-skin="madrid"] .btn-in{border-color:var(--gold)!important}
+:root[data-skin="madrid"] .track{height:8px;border-radius:4px;background:var(--surface-2)}
+:root[data-skin="madrid"] .track i{border-radius:4px;background:var(--royal)}
+:root[data-skin="madrid"] .track em{background:var(--gold)}
+:root[data-skin="madrid"] nav.tabs{border-top:3px solid var(--gold)}
+:root[data-skin="madrid"] nav.tabs button.on{color:var(--royal)}
+:root[data-skin="madrid"] nav.tabs .add span{background:var(--royal);color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+:root[data-skin="madrid"] .agcheck{border-color:var(--royal)}
+:root[data-skin="madrid"] .agitem.done .agcheck{background:var(--royal)}
 </style>
 </head><body>
 <div class="app">
@@ -880,7 +906,7 @@ function dailyChart(m){
   return `<div class="chartwrap">${s}</svg></div>`;
 }
 
-const SKINS=[["summer","Summer vibes","summer"],["teen","Teen vibe","teen"],["formwork","Formwork","form"],["simple","Simple","simple"],["navy","Jeha navy","navy"]];
+const SKINS=[["summer","Summer vibes","summer"],["teen","Teen vibe","teen"],["formwork","Formwork","form"],["simple","Simple","simple"],["navy","Jeha navy","navy"],["madrid","Madrid whites","madrid"]];
 function settingsView(){
   const st=S.settings,cur=document.documentElement.dataset.skin||"formwork";
   return `<section class="card">
