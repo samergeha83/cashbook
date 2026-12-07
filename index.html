@@ -550,7 +550,7 @@ async function pull(useEtag){
    so Mum and Dad can read it (read only). It never goes into the family file. */
 async function refreshAgenda(){checkReminders()}
 let agSynced=false;
-async function mutateAgenda(fn,label){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render();
+async function mutateAgenda(fn,label){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render();syncPush();
   if(KID&&KEY){const snap=S.agenda.map(x=>({...x}));await mutate(d=>{d.agenda=snap},label||"Agenda update")}}
 function syncKidAgenda(d){
   if(!KID||agSynced||!d)return;agSynced=true;
@@ -633,7 +633,7 @@ async function boot(){
   KEY=getKey();
   if(!KEY){S.mode="nokey";render();return}
   render();
-  await refresh(false);refreshAgenda();pullKids();
+  await refresh(false);refreshAgenda();pullKids();syncPush();
   setInterval(()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda();pullKids()}},15000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda()}});
   window.addEventListener("pageshow",()=>{refresh(false);refreshAgenda()});
@@ -1086,11 +1086,11 @@ function agendaView(){
   </section>
   <section class="card">
     <h2>To do <button class="chip" data-act="ag-add">Add</button></h2>
-    <p class="note" style="margin:-4px 0 8px">${KID?"Mum and Dad can see your agenda (they can't change it).":"Private: only this phone sees your agenda."}</p>
+    <p class="note" style="margin:-4px 0 8px">${KID?"Mum and Dad can see your agenda (they can't change it).":"Private: only you see your agenda."}${pushOn()?" Alarms are on for this phone.":""}</p>
     <div>${items.length?items.map(a=>agItem(a,false)).join(""):`<div class="empty">Nothing on this day.<button class="btn" data-act="ag-add">Add to agenda</button></div>`}</div>
   </section>
   ${soon.length?`<section class="card"><h2>Coming up</h2><div>${soon.map(a=>agItem(a,true)).join("")}</div></section>`:""}
-  ${("Notification" in window)&&Notification.permission==="default"?`<section class="card"><h2>Reminders</h2><p class="note" style="margin:0 0 12px">Allow alerts so reminders can pop up on this phone while the app is open.</p><button class="btn ghost" data-act="ag-perm">Allow alerts</button></section>`:""}`;
+  ${pushOn()?"":`<section class="card"><h2>Alarms</h2><p class="note" style="margin:0 0 12px">${pushHelp()}</p>${pushPossible()?`<button class="btn" data-act="push-on">Turn on alarms</button>`:""}</section>`}`;
 }
 function shiftDay(iso,n){const d=parseISO(iso);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function openAgenda(item){
@@ -1118,10 +1118,9 @@ function openAgenda(item){
     return{id:a.id,date,time:$("#aTime").value||"",title,remind:a.remind.slice().sort((x,y)=>y-x),done:!!a.done,by:a.by||"",created:a.created||Date.now()}};
   form.onsubmit=async ev=>{ev.preventDefault();const out=collect();if(!out)return;
     const changedTime=isNew||out.date!==item.date||out.time!==item.time||String(out.remind)!==String((item.remind||[]).slice().sort((x,y)=>y-x));
-    const wantCal=out.time&&(changedTime||forceCal);forceCal=false;
+    const wantCal=out.time&&forceCal;forceCal=false;
     closeSheet();S.agDay=out.date;if(wantCal)openCalSheet(out);
-    if(out.time&&out.remind.length&&("Notification" in window)&&Notification.permission==="default")askNotify();
-    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!wantCal)toast(isNew?"Added to agenda":"Saved")}catch(err){toast(failMsg(err))}};
+    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!wantCal)toast(isNew?(pushOn()&&out.time&&out.remind.length?"Added. Your phone will ring "+remindText(out)+" before.":"Added to agenda"):"Saved")}catch(err){toast(failMsg(err))}};
   let forceCal=false;$("#calBtn").onclick=()=>{forceCal=true;form.requestSubmit()};
   const del=$("#agDel");
   if(del)del.onclick=async()=>{if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Tap again to delete";return}
@@ -1167,6 +1166,35 @@ function openCalSheet(a){
       <button class="btn ghost" data-act="close-btn">Not now</button></div>
     ${ios?`<p class="hint" style="margin-top:10px">Add alarm to iPhone needs the <b>JEHA Alarm</b> shortcut, set up once. After the first time, Add sends the alarm straight away.</p>`:""}</div></div>`;
 }
+/* ---------- alarms: notifications sent by the JEHA alarm service, even when the app is closed ---------- */
+const ALARM_URL="https://jeha-alarm.samergeha83.workers.dev", VAPID_PUB="BLL1N2rxxzYcAzsYge4tCc0XSXZQoxqTseEouKeKsCB_GzgoK6LoTEA9XnyCV-sGdhJ6-QZ3O3JVS-m690waU-E", PUSH_KEY="jeha-cashbook-push";
+function pushPossible(){return ALARM_URL.startsWith("https")&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function pushOn(){return pushPossible()&&lsGet(PUSH_KEY)&&Notification.permission==="granted"}
+function pushHelp(){
+  if(!ALARM_URL.startsWith("https"))return "Alarms are being set up. They will work here soon.";
+  if(isIOS()&&!navigator.standalone)return "Open the cashbook from its Home Screen icon (not Safari) to turn on alarms.";
+  if(!("PushManager" in window))return "This phone's browser can't show alarms. On iPhone, update to iOS 16.4 or newer.";
+  if(("Notification" in window)&&Notification.permission==="denied")return "Notifications are blocked. Turn them on in iPhone Settings, Notifications, JEHA Cashbook.";
+  return "Turn on alarms once. Your phone then shows each reminder with a sound, even when the app is closed.";
+}
+function u8(b64){const s=b64.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"===".slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+async function pushSub(create){const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub&&create)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});return sub}
+function alarmItems(){const now=Date.now(),out=[];
+  for(const a of S.agenda){if(a.done||!a.time||!(a.remind||[]).length)continue;const at=new Date(a.date+"T"+a.time+":00").getTime();
+    for(const m of a.remind){const t=at-m*60000;if(t>now-60000)out.push({id:a.id+"|"+m,title:a.title,body:(m>=60?"In 1 hour":"In "+m+" min")+" at "+a.time,at:t})}}
+  return out}
+let syncT=null;
+function syncPush(){if(!pushOn())return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{const sub=await pushSub(false);if(!sub)return;
+  await fetch(ALARM_URL+"/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),items:alarmItems()})})}catch(e){}},300)}
+async function enablePush(){
+  try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Notifications were not allowed.");render();return}
+    const sub=await pushSub(true);lsSet(PUSH_KEY,true);
+    await fetch(ALARM_URL+"/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),items:alarmItems()})});
+    await fetch(ALARM_URL+"/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+    toast("Alarms are on. A test alarm is coming now.");render()}
+  catch(e){toast("Couldn't turn on alarms. Try again.");render()}
+}
 async function askNotify(){try{const p=await Notification.requestPermission();if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});render()}catch(e){}}
 function checkReminders(){
   const now=Date.now();const fired=lsGet(FIRED_KEY)||{};let changed=false;
@@ -1183,7 +1211,7 @@ function checkReminders(){
   if(changed){for(const k in fired)if(now-fired[k]>3*864e5)delete fired[k];lsSet(FIRED_KEY,fired)}
 }
 async function notify(msg){
-  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{if(!("Notification" in window)||Notification.permission!=="granted"||pushOn())return;
     const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
     if(reg)reg.showNotification("JEHA Agenda",{body:msg,icon:"icon-192.png",tag:msg});else new Notification("JEHA Agenda",{body:msg,icon:"icon-192.png"})}catch(e){}
 }
@@ -1234,6 +1262,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="bg-remove"){try{localStorage.removeItem(BG_KEY)}catch(e){}applyBg();render();toast("Background removed")}
   else if(a==="ag-prev"||a==="ag-next"){S.agDay=shiftDay(S.agDay||todayISO(),a==="ag-next"?1:-1);render()}
   else if(a==="ag-perm")askNotify();
+  else if(a==="push-on")enablePush();
   else if(a==="ag-del"){if(!t.classList.contains("sure")){document.querySelectorAll(".agdel.sure").forEach(x=>x.classList.remove("sure"));t.classList.add("sure");t.setAttribute("aria-label","Tap again to delete");setTimeout(()=>t.classList.remove("sure"),3000);return}
     const id=t.dataset.id;await mutateAgenda(l=>l.filter(x=>x.id!==id));toast("Deleted")}
   else if(a==="ag-done"){const id=t.dataset.id;try{await mutateAgenda(l=>{const x=l.find(y=>y.id===id);if(x)x.done=!x.done;return l},"Agenda done "+id)}catch(err){toast(failMsg(err))}}
