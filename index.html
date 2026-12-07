@@ -1141,7 +1141,17 @@ function buildIcs(a){
 function b64url(str){return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 /* iPhone home-screen apps can't open calendar files themselves, so the event is handed to Safari
    (cal.html), where the Calendar's own "Add" sheet works. Android and desktop open it directly. */
+/* iPhone: the "JEHA Alarm" Shortcut (set up once) adds a Reminder for each alarm time, which rings on the
+   lock screen even when this app is closed. Payload: {"title":..., "alarms":["2026-12-07T17:45:00+01:00", ...]} */
+const SC_OK="jeha-cashbook-shortcut-ok";
+function isoLocal(d){const o=-d.getTimezoneOffset(),sg=o>=0?"+":"-",ab=Math.abs(o);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":00"+sg+pad(Math.floor(ab/60))+":"+pad(ab%60)}
+function shortcutUrl(a){const at=new Date(a.date+"T"+a.time+":00");const mins=(a.remind||[]).length?a.remind:[0];
+  const alarms=mins.slice().sort((x,y)=>y-x).map(m=>isoLocal(new Date(at.getTime()-m*60000)));
+  const title=a.title+" ("+a.time+")";
+  return "shortcuts://run-shortcut?name="+encodeURIComponent("JEHA Alarm")+"&input=text&text="+encodeURIComponent(JSON.stringify({title,alarms}))}
+function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function openCalSheet(a){
+  if(isIOS()&&lsGet(SC_OK)){location.href=shortcutUrl(a);toast("Alarm sent to your iPhone");return}
   const ics=buildIcs(a);const page=location.origin+location.pathname.replace(/[^/]*$/,"")+"cal.html#"+b64url(ics);
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const appleHref=ios&&navigator.standalone?page.replace(/^https:/,"x-safari-https:"):page;
@@ -1151,10 +1161,11 @@ function openCalSheet(a){
   $("#sheetHost").innerHTML=`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="Add alarm"><div class="grab"></div>
     <h2>Get an alarm for this</h2><p class="note" style="margin:0 0 12px"><b>${esc(a.title)}</b><br>${esc(when)}</p>
     <div class="btnrow" style="flex-direction:column;align-items:stretch">
-      <a class="btn" href="${esc(ios?appleHref:"data:text/calendar;charset=utf-8,"+encodeURIComponent(ics))}" ${ios?(navigator.standalone?"":'target="_blank"'):'download="agenda.ics"'} data-act="close-later">${ios?"Add to iPhone Calendar":"Add to phone calendar"}</a>
+      ${ios?`<a class="btn" href="${esc(shortcutUrl(a))}" data-act="sc-ok">Add alarm to iPhone</a>`:""}
+      <a class="btn${ios?" ghost":""}" href="${esc(ios?appleHref:"data:text/calendar;charset=utf-8,"+encodeURIComponent(ics))}" ${ios?(navigator.standalone?"":'target="_blank"'):'download="agenda.ics"'} data-act="close-later">${ios?"Other way: iPhone Calendar via Safari":"Add to phone calendar"}</a>
       <a class="btn ghost" href="${esc(g)}" target="_blank" rel="noopener" data-act="close-later">Add to Google Calendar</a>
       <button class="btn ghost" data-act="close-btn">Not now</button></div>
-    ${ios?`<p class="hint" style="margin-top:10px">Safari opens with your task. Tap <b>Add to Calendar</b>, then <b>Add</b>. Your iPhone then rings at the reminder time, even when this app is closed.</p>`:""}</div></div>`;
+    ${ios?`<p class="hint" style="margin-top:10px">Add alarm to iPhone needs the <b>JEHA Alarm</b> shortcut, set up once. After the first time, Add sends the alarm straight away.</p>`:""}</div></div>`;
 }
 async function askNotify(){try{const p=await Notification.requestPermission();if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});render()}catch(e){}}
 function checkReminders(){
@@ -1215,6 +1226,7 @@ document.addEventListener("click",async ev=>{
   if(a==="close"&&ev.target===t)closeSheet();
   else if(a==="close-btn")closeSheet();
   else if(a==="close-later")setTimeout(closeSheet,400);
+  else if(a==="sc-ok"){lsSet(SC_OK,true);setTimeout(closeSheet,400)}
   else if(a==="add-out"||a==="add-in"){openEntry(null);const b=document.querySelector(`#entryForm [data-type="${a==="add-in"?"in":"out"}"]`);b&&b.click()}
   else if(a==="refresh"){refresh(false)}
   else if(a==="ag-add")openAgenda(null);
