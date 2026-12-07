@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}a.btn{text-decoration:none;text-align:center;justify-content:center}
+</style>
 <script>try{document.documentElement.dataset.skin=JSON.parse(localStorage.getItem("jeha-cashbook-skin")||"null")||"formwork"}catch(e){document.documentElement.dataset.skin="formwork"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Oswald:wght@600;700&family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;800&family=Fredoka:wght@400;500;600&display=swap">
@@ -1117,27 +1118,43 @@ function openAgenda(item){
     return{id:a.id,date,time:$("#aTime").value||"",title,remind:a.remind.slice().sort((x,y)=>y-x),done:!!a.done,by:a.by||"",created:a.created||Date.now()}};
   form.onsubmit=async ev=>{ev.preventDefault();const out=collect();if(!out)return;
     const changedTime=isNew||out.date!==item.date||out.time!==item.time||String(out.remind)!==String((item.remind||[]).slice().sort((x,y)=>y-x));
-    if(out.time&&changedTime)downloadIcs(out);
-    closeSheet();S.agDay=out.date;
+    const wantCal=out.time&&(changedTime||forceCal);forceCal=false;
+    closeSheet();S.agDay=out.date;if(wantCal)openCalSheet(out);
     if(out.time&&out.remind.length&&("Notification" in window)&&Notification.permission==="default")askNotify();
-    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!(out.time&&changedTime))toast(isNew?"Added to agenda":"Saved")}catch(err){toast(failMsg(err))}};
-  $("#calBtn").onclick=()=>{const out=collect();if(out)downloadIcs(out)};
+    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!wantCal)toast(isNew?"Added to agenda":"Saved")}catch(err){toast(failMsg(err))}};
+  let forceCal=false;$("#calBtn").onclick=()=>{forceCal=true;form.requestSubmit()};
   const del=$("#agDel");
   if(del)del.onclick=async()=>{if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Tap again to delete";return}
     closeSheet();try{await mutateAgenda(l=>l.filter(x=>x.id!==a.id),"Agenda delete "+a.id);toast("Deleted")}catch(err){toast(failMsg(err))}};
   setTimeout(()=>{if(isNew)$("#aTitle")&&$("#aTitle").focus()},250);
 }
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
-function downloadIcs(a){
+function buildIcs(a){
   const d=a.date.replace(/-/g,"");const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JEHA//Cashbook Agenda//EN","BEGIN:VEVENT","UID:"+a.id+"@jeha-cashbook","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","SUMMARY:"+icsEsc(a.title)];
   if(a.time){const t=a.time.replace(":","")+"00";const e=new Date(a.date+"T"+a.time+":00");e.setMinutes(e.getMinutes()+60);
     lines.push("DTSTART:"+d+"T"+t,"DTEND:"+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+"T"+pad(e.getHours())+pad(e.getMinutes())+"00");
     (a.remind||[]).forEach(m=>lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(a.title),"TRIGGER:-PT"+m+"M","END:VALARM"));
   }else{const n=shiftDay(a.date,1).replace(/-/g,"");lines.push("DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+n)}
   lines.push("END:VEVENT","END:VCALENDAR");
-  const blob=new Blob([lines.join("\r\n")],{type:"text/calendar"});const url=URL.createObjectURL(blob);
-  const l=document.createElement("a");l.href=url;l.download=(a.title.replace(/[^\w\- ]+/g,"").slice(0,40)||"agenda")+".ics";document.body.appendChild(l);l.click();l.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Opening your Calendar. Tap Add so it can ring.");
+  return lines.join("\r\n");
+}
+function b64url(str){return b64enc(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+/* iPhone home-screen apps can't open calendar files themselves, so the event is handed to Safari
+   (cal.html), where the Calendar's own "Add" sheet works. Android and desktop open it directly. */
+function openCalSheet(a){
+  const ics=buildIcs(a);const page=location.origin+location.pathname.replace(/[^/]*$/,"")+"cal.html#"+b64url(ics);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const appleHref=ios&&navigator.standalone?page.replace(/^https:/,"x-safari-https:"):page;
+  const s=a.date.replace(/-/g,"")+"T"+a.time.replace(":","")+"00";const e=new Date(a.date+"T"+a.time+":00");e.setMinutes(e.getMinutes()+60);
+  const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(a.title)+"&dates="+s+"/"+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+"T"+pad(e.getHours())+pad(e.getMinutes())+"00";
+  const when=prettyDate(a.date)+" at "+a.time+((a.remind||[]).length?", rings "+remindText(a)+" before":"");
+  $("#sheetHost").innerHTML=`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="Add alarm"><div class="grab"></div>
+    <h2>Get an alarm for this</h2><p class="note" style="margin:0 0 12px"><b>${esc(a.title)}</b><br>${esc(when)}</p>
+    <div class="btnrow" style="flex-direction:column;align-items:stretch">
+      <a class="btn" href="${esc(ios?appleHref:"data:text/calendar;charset=utf-8,"+encodeURIComponent(ics))}" ${ios?(navigator.standalone?"":'target="_blank"'):'download="agenda.ics"'} data-act="close-later">${ios?"Add to iPhone Calendar":"Add to phone calendar"}</a>
+      <a class="btn ghost" href="${esc(g)}" target="_blank" rel="noopener" data-act="close-later">Add to Google Calendar</a>
+      <button class="btn ghost" data-act="close-btn">Not now</button></div>
+    ${ios?`<p class="hint" style="margin-top:10px">Safari opens with your task. Tap <b>Add to Calendar</b>, then <b>Add</b>. Your iPhone then rings at the reminder time, even when this app is closed.</p>`:""}</div></div>`;
 }
 async function askNotify(){try{const p=await Notification.requestPermission();if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});render()}catch(e){}}
 function checkReminders(){
@@ -1197,6 +1214,7 @@ document.addEventListener("click",async ev=>{
   const a=t.dataset.act;
   if(a==="close"&&ev.target===t)closeSheet();
   else if(a==="close-btn")closeSheet();
+  else if(a==="close-later")setTimeout(closeSheet,400);
   else if(a==="add-out"||a==="add-in"){openEntry(null);const b=document.querySelector(`#entryForm [data-type="${a==="add-in"?"in":"out"}"]`);b&&b.click()}
   else if(a==="refresh"){refresh(false)}
   else if(a==="ag-add")openAgenda(null);
