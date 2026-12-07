@@ -406,6 +406,12 @@ html:root[data-skin="madrid"]{color-scheme:light;
 :root[data-skin="madrid"] nav.tabs .add span{background:var(--royal);color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 :root[data-skin="madrid"] .agcheck{border-color:var(--royal)}
 :root[data-skin="madrid"] .agitem.done .agcheck{background:var(--royal)}
+
+/* Personal background picture (per phone) */
+html.hasbg body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bgimg) center 45%/min(78vw,420px) no-repeat;opacity:.22}
+html.hasbg .app{position:relative;z-index:1}
+html.hasbg .card,html.hasbg .hero{background-color:color-mix(in oklab,var(--surface) 62%,transparent)!important;-webkit-backdrop-filter:none}
+:root[data-skin="formwork"].hasbg .card:not(.hero){background-color:transparent}
 </style>
 </head><body>
 <div class="app">
@@ -419,6 +425,7 @@ html:root[data-skin="madrid"]{color-scheme:light;
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
     <input type="file" id="photoInput" accept="image/*" hidden>
+    <input type="file" id="bgInput" accept="image/*" hidden>
   </header>
 
   <main id="screen" class="screen"></main>
@@ -455,6 +462,8 @@ const STARTING_ENTRIES=[
 ];
 const CACHE_KEY="jeha-cashbook-cache-v1", LOCAL_KEY="jeha-cashbook-local-v1", TAB_KEY="jeha-cashbook-tab";
 
+const BG_KEY="jeha-cashbook-bg";
+function applyBg(){const v=lsGet(BG_KEY);document.documentElement.style.setProperty("--bgimg",v?`url("${v}")`:"none");document.documentElement.classList.toggle("hasbg",!!v)}
 const AG_CACHE="jeha-cashbook-agenda-v1", FIRED_KEY="jeha-cashbook-fired";
 const S={agenda:[],agDay:null,entries:[],settings:{...DEFAULT_SETTINGS},mode:"loading",tab:"home",month:null,loaded:false,db:null};
 
@@ -563,6 +572,7 @@ async function mutate(fn,label){
 }
 
 async function boot(){
+  applyBg();
   try{if(("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
   const cached=lsGet(CACHE_KEY);
   const savedTab=lsGet(TAB_KEY);if(savedTab&&savedTab!=="family")S.tab=savedTab;
@@ -911,6 +921,7 @@ function settingsView(){
   const st=S.settings,cur=document.documentElement.dataset.skin||"formwork";
   return `<section class="card">
     <h2>Theme <span class="sub">Just for this phone</span></h2>
+    <div class="field" style="margin-bottom:12px"><label>Background picture</label><div class="btnrow"><button class="btn ghost" data-act="bg">${lsGet(BG_KEY)?"Change picture":"Choose picture"}</button>${lsGet(BG_KEY)?`<button class="btn danger" data-act="bg-remove">Remove</button>`:""}</div><span class="hint">Shown faintly behind every screen, only on this phone.</span></div>
     <div class="skins">${SKINS.map(([v,n,w])=>`<button class="skinpick ${cur===v?"on":""}" data-act="skin" data-v="${v}" aria-pressed="${cur===v}"><span class="sw" style="--a:var(--sw-${w}-a);--b:var(--sw-${w}-b)"></span>${n}</button>`).join("")}</div>
   </section>
   <section class="card">
@@ -1104,6 +1115,13 @@ function shrinkPhoto(file){return new Promise((res,rej)=>{
     const size=320,c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
     const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
     res(c.toDataURL("image/jpeg",0.82))};img.src=r.result};r.readAsDataURL(file)})}
+$("#bgInput").onchange=ev=>{
+  const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
+  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{
+    const k=Math.min(1,700/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    try{localStorage.setItem(BG_KEY,JSON.stringify(c.toDataURL(img.width*img.height>0&&f.type==="image/png"?"image/png":"image/jpeg",0.85)));applyBg();render();toast("Background set")}catch(e){toast("That picture is too big. Try a smaller one.")}
+  };img.onerror=()=>toast("That picture couldn't be opened.");img.src=r.result};r.readAsDataURL(f)};
 $("#photoBtn").onclick=()=>$("#photoInput").click();
 $("#photoInput").onchange=async ev=>{
   const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
@@ -1127,6 +1145,8 @@ document.addEventListener("click",async ev=>{
   else if(a==="add-out"||a==="add-in"){openEntry(null);const b=document.querySelector(`#entryForm [data-type="${a==="add-in"?"in":"out"}"]`);b&&b.click()}
   else if(a==="refresh"){refresh(false)}
   else if(a==="ag-add")openAgenda(null);
+  else if(a==="bg")$("#bgInput").click();
+  else if(a==="bg-remove"){try{localStorage.removeItem(BG_KEY)}catch(e){}applyBg();render();toast("Background removed")}
   else if(a==="ag-prev"||a==="ag-next"){S.agDay=shiftDay(S.agDay||todayISO(),a==="ag-next"?1:-1);render()}
   else if(a==="ag-perm")askNotify();
   else if(a==="ag-done"){const id=t.dataset.id;try{await mutateAgenda(l=>{const x=l.find(y=>y.id===id);if(x)x.done=!x.done;return l},"Agenda done "+id)}catch(err){toast(failMsg(err))}}
