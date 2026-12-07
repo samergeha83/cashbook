@@ -1151,7 +1151,7 @@ function openAgenda(item){
     const changedTime=isNew||out.date!==item.date||out.time!==item.time||String(out.remind)!==String((item.remind||[]).slice().sort((x,y)=>y-x));
     const wantCal=out.time&&forceCal;forceCal=false;
     closeSheet();S.agDay=out.date;if(wantCal)openCalSheet(out);
-    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!wantCal)toast(isNew?(pushOn()&&out.time&&out.remind.length?"Added. Your phone will ring "+remindText(out)+" before.":"Added to agenda"):"Saved")}catch(err){toast(failMsg(err))}};
+    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);if(!wantCal)toast(isNew?(pushOn()&&out.time?(out.remind.length?"Added. Your phone will ring "+remindText(out)+" before and at "+out.time+".":"Added. Your phone will ring at "+out.time+"."):"Added to agenda"):"Saved")}catch(err){toast(failMsg(err))}};
   let forceCal=false;$("#calBtn").onclick=()=>{forceCal=true;form.requestSubmit()};
   const del=$("#agDel");
   if(del)del.onclick=async()=>{if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Tap again to delete";return}
@@ -1212,8 +1212,8 @@ function u8(b64){const s=b64.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+
 async function pushSub(create){const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();if(!sub&&create)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});return sub}
 function alarmItems(){const now=Date.now(),out=[];
-  for(const a of S.agenda){if(a.done||!a.time||!(a.remind||[]).length)continue;const at=new Date(a.date+"T"+a.time+":00").getTime();
-    for(const m of a.remind){const t=at-m*60000;if(t>now-60000)out.push({id:a.id+"|"+m,title:a.title,body:(m>=60?"In 1 hour":"In "+m+" min")+" at "+a.time,at:t})}}
+  for(const a of S.agenda){if(a.done||!a.time)continue;const at=new Date(a.date+"T"+a.time+":00").getTime();
+    for(const m of [...new Set([...(a.remind||[]),0])]){const t=at-m*60000;if(t>now-60000)out.push({id:a.id+"|"+m,title:a.title,body:m===0?"Now, at "+a.time:(m>=60?"In 1 hour":"In "+m+" min")+" at "+a.time,at:t})}}
   return out}
 let syncT=null;
 function syncPush(){if(!pushOn())return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{const sub=await pushSub(false);if(!sub)return;
