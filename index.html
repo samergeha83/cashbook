@@ -175,7 +175,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);align-items:end}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;font-size:11px;font-weight:500;color:var(--muted)}
 nav.tabs button svg{width:22px;height:22px;stroke-width:1.6}
 nav.tabs button.on{color:var(--accent)}
@@ -361,6 +361,25 @@ html:root[data-skin="teen"]{color-scheme:light;
 :root[data-skin="teen"] nav.tabs .add span{border-radius:50%;background:var(--accent)}
 :root[data-skin="teen"] nav.tabs button.on{color:var(--accent)}
 
+
+/* Agenda */
+.daybar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.daybar input{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px;font-size:16px;text-align:center;min-height:44px;-webkit-appearance:none;appearance:none}
+.daybar h3{grid-column:1/-1;margin:4px 0 0;font-size:20px;font-weight:600;text-align:center}
+.agitem{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.agitem:first-child{border-top:0}
+.agcheck{width:28px;height:28px;flex:none;border-radius:8px;border:2px solid var(--accent);background:var(--surface);display:grid;place-items:center;padding:0;color:var(--accent-ink)}
+.agcheck svg{width:16px;height:16px;visibility:hidden}
+.agitem.done .agcheck{background:var(--accent)}
+.agitem.done .agcheck svg{visibility:visible}
+.agbody{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0}
+.agbody b{display:block;font-weight:600;overflow-wrap:anywhere}
+.agitem.done .agbody b{text-decoration:line-through;color:var(--muted)}
+.agbody span{font-size:13px;color:var(--muted)}
+.agtime{font-weight:600;font-variant-numeric:tabular-nums;flex:none;padding-top:2px}
+.bell{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+:root[data-skin="formwork"] .agcheck,:root[data-skin="formwork"] .daybar input{border-radius:0;border:3px solid var(--ink)}
+:root[data-skin="summer"] .agcheck,:root[data-skin="teen"] .agcheck{border-radius:50%}
 </style>
 </head><body>
 <div class="app">
@@ -385,6 +404,7 @@ html:root[data-skin="teen"]{color-scheme:light;
     <button data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Ledger</button>
     <button class="add" id="addTab" aria-label="Add entry"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
     <button data-tab="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Report</button>
+    <button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>Agenda</button>
     <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
   </div>
 </nav>
@@ -409,7 +429,8 @@ const STARTING_ENTRIES=[
 ];
 const CACHE_KEY="jeha-cashbook-cache-v1", LOCAL_KEY="jeha-cashbook-local-v1", TAB_KEY="jeha-cashbook-tab";
 
-const S={entries:[],settings:{...DEFAULT_SETTINGS},mode:"loading",tab:"home",month:null,loaded:false,db:null};
+const AG_CACHE="jeha-cashbook-agenda-v1", FIRED_KEY="jeha-cashbook-fired";
+const S={agenda:[],agDay:null,entries:[],settings:{...DEFAULT_SETTINGS},mode:"loading",tab:"home",month:null,loaded:false,db:null};
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -477,6 +498,9 @@ async function pull(useEtag){
   const d=JSON.parse(text||"{}");
   return{entries:Array.isArray(d.entries)?d.entries:[],settings:{...DEFAULT_SETTINGS,...(d.settings||{})}};
 }
+/* Agenda is private: it lives only on this phone and is never sent to the shared family file. */
+async function refreshAgenda(){checkReminders()}
+async function mutateAgenda(fn){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render()}
 const MINE=new Set();
 function announceNew(d){
   if(!S.loaded)return;
@@ -513,16 +537,19 @@ async function mutate(fn,label){
 }
 
 async function boot(){
+  try{if(("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
   const cached=lsGet(CACHE_KEY);
   const savedTab=lsGet(TAB_KEY);if(savedTab&&savedTab!=="family")S.tab=savedTab;
   if(cached){S.entries=cached.entries||[];S.settings={...DEFAULT_SETTINGS,...(cached.settings||{})}}
+  S.agenda=lsGet(AG_CACHE)||[];
+  setInterval(checkReminders,20000);setTimeout(checkReminders,1500);
   KEY=getKey();
   if(!KEY){S.mode="nokey";render();return}
   render();
-  await refresh(false);
-  setInterval(()=>{if(document.visibilityState==="visible")refresh(false)},15000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh(false)});
-  window.addEventListener("pageshow",()=>refresh(false));
+  await refresh(false);refreshAgenda();
+  setInterval(()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda()}},15000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda()}});
+  window.addEventListener("pageshow",()=>{refresh(false);refreshAgenda()});
 }
 function persistCache(){lsSet(CACHE_KEY,{entries:S.entries,settings:S.settings})}
 
@@ -707,7 +734,7 @@ function render(){
   // don't wipe a field someone is typing in when live data arrives
   const a=document.activeElement;
   if(a&&$("#screen").contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName))return;
-  const fn={home:homeView,ledger:ledgerView,report:reportView,settings:settingsView}[S.tab]||homeView;
+  const fn={home:homeView,ledger:ledgerView,report:reportView,agenda:agendaView,settings:settingsView}[S.tab]||homeView;
   $("#screen").innerHTML=((S.mode==="nokey"||S.mode==="badkey")&&!S.entries.length)?emptyState():fn();
 }
 
@@ -937,6 +964,111 @@ function openEntry(entry){
   setTimeout(()=>{if(isNew)$("#eAmount")&&$("#eAmount").focus()},250);
 }
 
+
+/* ---------- agenda ---------- */
+const REMINDS=[[60,"1 hour"],[30,"30 min"],[15,"15 min"],[5,"5 min"]];
+const BELL='<svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function agWhen(a){return a.time?new Date(a.date+"T"+a.time+":00"):null}
+function remindText(a){return (a.remind||[]).slice().sort((x,y)=>y-x).map(m=>(REMINDS.find(r=>r[0]===m)||[m,m+" min"])[1]).join(", ")}
+function agItem(a,showDate){
+  const meta=[showDate?prettyDate(a.date):"",a.time&&(a.remind||[]).length?"reminder "+remindText(a)+" before":""].filter(Boolean);
+  return `<div class="agitem ${a.done?"done":""}">
+    <button class="agcheck" data-act="ag-done" data-id="${esc(a.id)}" aria-label="${a.done?"Mark not done":"Mark done"}" aria-pressed="${!!a.done}">${TICK}</button>
+    <button class="agbody" data-ag-edit="${esc(a.id)}"><b>${esc(a.title)}</b>${meta.length?`<span>${(a.time&&(a.remind||[]).length)?BELL:""}${esc(meta.join(", "))}</span>`:""}</button>
+    ${a.time?`<span class="agtime">${esc(a.time)}</span>`:""}
+  </div>`;
+}
+function agSort(x,y){return (x.date+(x.time||"99:99")).localeCompare(y.date+(y.time||"99:99"))}
+function agendaView(){
+  const day=S.agDay||todayISO();S.agDay=day;
+  const items=S.agenda.filter(a=>a.date===day).sort(agSort);
+  const t=todayISO();
+  const soon=S.agenda.filter(a=>a.date>day&&!a.done).sort(agSort).slice(0,8);
+  const label=day===t?"Today":day===shiftDay(t,1)?"Tomorrow":day===shiftDay(t,-1)?"Yesterday":"";
+  return `<section class="card">
+    <div class="daybar">
+      <button class="iconbtn" data-act="ag-prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <input type="date" id="agDate" value="${esc(day)}" aria-label="Pick a day">
+      <button class="iconbtn" data-act="ag-next" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h3>${label?label+", ":""}${esc(prettyDate(day))}</h3>
+    </div>
+  </section>
+  <section class="card">
+    <h2>To do <button class="chip" data-act="ag-add">Add</button></h2>
+    <p class="note" style="margin:-4px 0 8px">Private: only this phone sees your agenda.</p>
+    <div>${items.length?items.map(a=>agItem(a,false)).join(""):`<div class="empty">Nothing on this day.<button class="btn" data-act="ag-add">Add to agenda</button></div>`}</div>
+  </section>
+  ${soon.length?`<section class="card"><h2>Coming up</h2><div>${soon.map(a=>agItem(a,true)).join("")}</div></section>`:""}
+  ${("Notification" in window)&&Notification.permission==="default"?`<section class="card"><h2>Reminders</h2><p class="note" style="margin:0 0 12px">Allow alerts so reminders can pop up on this phone while the app is open.</p><button class="btn ghost" data-act="ag-perm">Allow alerts</button></section>`:""}`;
+}
+function shiftDay(iso,n){const d=parseISO(iso);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function openAgenda(item){
+  const isNew=!item;
+  const a=item?{...item,remind:[...(item.remind||[])]}:{id:uid(),date:S.agDay||todayISO(),time:"",title:"",remind:[],done:false,by:""};
+  const people=(S.settings.people||[]).filter(Boolean);
+  $("#sheetHost").innerHTML=`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab"></div>
+    <h2 id="sheetTitle">${isNew?"Add to agenda":"Edit agenda item"}</h2>
+    <form class="form" id="agForm">
+      <div class="field"><label for="aTitle">What</label><input id="aTitle" value="${esc(a.title)}" placeholder="e.g. Math homework page 81 ex 5" maxlength="140" required></div>
+      <div class="field"><label for="aDate">Date</label><input type="date" id="aDate" value="${esc(a.date)}" required></div>
+      <div class="field"><label for="aTime">Time (needed for a reminder)</label><input type="time" id="aTime" value="${esc(a.time||"")}"></div>
+      <div class="field"><label>Remind me before</label><div class="chips" id="remChips">${REMINDS.map(([m,n])=>`<button type="button" class="chip ${a.remind.includes(m)?"on":""}" data-rem="${m}" aria-pressed="${a.remind.includes(m)}">${n}</button>`).join("")}</div><span class="hint" id="remHint"></span></div>
+      <div class="btnrow"><button class="btn" type="submit">${isNew?"Add":"Save changes"}</button></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="calBtn">Also add to iPhone Calendar</button></div>
+      ${isNew?"":`<div class="btnrow"><button class="btn danger" type="button" id="agDel">Delete</button></div>`}
+      <div class="btnrow"><button class="btn ghost" type="button" data-act="close-btn">Cancel</button></div>
+    </form></div></div>`;
+  const form=$("#agForm");
+  const hint=()=>{const h=$("#remHint");h.textContent=a.remind.length&&!$("#aTime").value?"Add a time so the reminder knows when to go off.":"";h.className="hint"+(h.textContent?" warn":"")};
+  form.querySelectorAll("[data-rem]").forEach(b=>b.onclick=()=>{const m=+b.dataset.rem;a.remind=a.remind.includes(m)?a.remind.filter(x=>x!==m):[...a.remind,m];b.classList.toggle("on");b.setAttribute("aria-pressed",a.remind.includes(m));hint()});
+    $("#aTime").addEventListener("change",hint);
+  const collect=()=>{const title=$("#aTitle").value.trim();const date=$("#aDate").value;if(!title){toast("Write what it is.");return null}if(!date){toast("Pick a date.");return null}
+    return{id:a.id,date,time:$("#aTime").value||"",title,remind:a.remind.slice().sort((x,y)=>y-x),done:!!a.done,by:a.by||"",created:a.created||Date.now()}};
+  form.onsubmit=async ev=>{ev.preventDefault();const out=collect();if(!out)return;closeSheet();S.agDay=out.date;
+    if(out.time&&out.remind.length&&("Notification" in window)&&Notification.permission==="default")askNotify();
+    try{await mutateAgenda(l=>{const i=l.findIndex(x=>x.id===out.id);if(i>=0)l[i]=out;else l.push(out);return l},"Agenda: "+out.date+" "+out.title);toast(isNew?"Added to agenda":"Saved")}catch(err){toast(failMsg(err))}};
+  $("#calBtn").onclick=()=>{const out=collect();if(out)downloadIcs(out)};
+  const del=$("#agDel");
+  if(del)del.onclick=async()=>{if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Tap again to delete";return}
+    closeSheet();try{await mutateAgenda(l=>l.filter(x=>x.id!==a.id),"Agenda delete "+a.id);toast("Deleted")}catch(err){toast(failMsg(err))}};
+  setTimeout(()=>{if(isNew)$("#aTitle")&&$("#aTitle").focus()},250);
+}
+function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
+function downloadIcs(a){
+  const d=a.date.replace(/-/g,"");const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JEHA//Cashbook Agenda//EN","BEGIN:VEVENT","UID:"+a.id+"@jeha-cashbook","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","SUMMARY:"+icsEsc(a.title)];
+  if(a.time){const t=a.time.replace(":","")+"00";const e=new Date(a.date+"T"+a.time+":00");e.setMinutes(e.getMinutes()+60);
+    lines.push("DTSTART:"+d+"T"+t,"DTEND:"+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+"T"+pad(e.getHours())+pad(e.getMinutes())+"00");
+    (a.remind||[]).forEach(m=>lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(a.title),"TRIGGER:-PT"+m+"M","END:VALARM"));
+  }else{const n=shiftDay(a.date,1).replace(/-/g,"");lines.push("DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+n)}
+  lines.push("END:VEVENT","END:VCALENDAR");
+  const blob=new Blob([lines.join("\r\n")],{type:"text/calendar"});const url=URL.createObjectURL(blob);
+  const l=document.createElement("a");l.href=url;l.download=(a.title.replace(/[^\w\- ]+/g,"").slice(0,40)||"agenda")+".ics";document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Opening Calendar. Tap Add to keep it.");
+}
+async function askNotify(){try{const p=await Notification.requestPermission();if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});render()}catch(e){}}
+function checkReminders(){
+  const now=Date.now();const fired=lsGet(FIRED_KEY)||{};let changed=false;
+  for(const a of S.agenda){
+    if(a.done||!a.time||!(a.remind||[]).length)continue;
+    const at=agWhen(a).getTime();
+    for(const m of a.remind){
+      const k=a.id+"|"+a.date+"|"+a.time+"|"+m;const due=at-m*60000;
+      if(now>=due&&now<at&&!fired[k]){fired[k]=now;changed=true;
+        const left=Math.max(1,Math.round((at-now)/60000));const msg=a.title+" in "+(left>=60?"1 hour":left+" min")+" ("+a.time+")";
+        toastLong(msg);notify(msg);if(navigator.vibrate)navigator.vibrate(200)}
+    }
+  }
+  if(changed){for(const k in fired)if(now-fired[k]>3*864e5)delete fired[k];lsSet(FIRED_KEY,fired)}
+}
+async function notify(msg){
+  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg)reg.showNotification("JEHA Agenda",{body:msg,icon:"icon-192.png",tag:msg});else new Notification("JEHA Agenda",{body:msg,icon:"icon-192.png"})}catch(e){}
+}
+function toastLong(msg){$("#toastHost").innerHTML=`<div class="toast" role="alert">${BELL} ${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>$("#toastHost").innerHTML="",12000)}
+
 let toastT;
 function toast(msg){$("#toastHost").innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>$("#toastHost").innerHTML="",2600)}
 
@@ -955,10 +1087,12 @@ $("#photoInput").onchange=async ev=>{
 
 /* ---------- events ---------- */
 document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;lsSet(TAB_KEY,S.tab);if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)});
-$("#addTab").onclick=()=>openEntry(null);
+$("#addTab").onclick=()=>S.tab==="agenda"?openAgenda(null):openEntry(null);
+document.addEventListener("change",ev=>{if(ev.target.id==="agDate"&&ev.target.value){S.agDay=ev.target.value;ev.target.blur();render()}});
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("[data-act],[data-edit],[data-tab-go]");
+  const t=ev.target.closest("[data-act],[data-edit],[data-ag-edit],[data-tab-go]");
   if(!t)return;
+  if(t.dataset.agEdit){const a=S.agenda.find(x=>x.id===t.dataset.agEdit);if(a)openAgenda(a);return}
   if(t.dataset.edit){const e=S.entries.find(x=>x.id===t.dataset.edit);if(e)openEntry(e);return}
   if(t.dataset.tabGo){S.tab=t.dataset.tabGo;lsSet(TAB_KEY,S.tab);render();window.scrollTo(0,0);return}
   const a=t.dataset.act;
@@ -966,6 +1100,10 @@ document.addEventListener("click",async ev=>{
   else if(a==="close-btn")closeSheet();
   else if(a==="add-out"||a==="add-in"){openEntry(null);const b=document.querySelector(`#entryForm [data-type="${a==="add-in"?"in":"out"}"]`);b&&b.click()}
   else if(a==="refresh"){refresh(false)}
+  else if(a==="ag-add")openAgenda(null);
+  else if(a==="ag-prev"||a==="ag-next"){S.agDay=shiftDay(S.agDay||todayISO(),a==="ag-next"?1:-1);render()}
+  else if(a==="ag-perm")askNotify();
+  else if(a==="ag-done"){const id=t.dataset.id;try{await mutateAgenda(l=>{const x=l.find(y=>y.id===id);if(x)x.done=!x.done;return l},"Agenda done "+id)}catch(err){toast(failMsg(err))}}
   else if(a==="skin"){const v=t.dataset.v;document.documentElement.dataset.skin=v;lsSet("jeha-cashbook-skin",v);render();const n=SKINS.find(x=>x[0]===v);toast("Theme: "+(n?n[1]:v))}
   else if(a==="prev"){S.month=shiftMonth(S.month,-1);render()}
   else if(a==="next"){S.month=shiftMonth(S.month,1);render()}
