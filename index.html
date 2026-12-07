@@ -457,7 +457,10 @@ html.hasbg .card,html.hasbg .hero{background-color:color-mix(in oklab,var(--surf
 <script>
 (function(){
 "use strict";
-const DEFAULT_SETTINGS={family:"JEHA Family",currency:"",arrival:"2026-08-10",departure:"2027-01-07",people:["Samer"],photo:""};
+const KIDS=[["naya","Naya"],["sami","Sami"]];
+const KID=(()=>{const m=location.hash.match(/kid=([a-z]+)/);let k=m?m[1]:null;try{if(k)localStorage.setItem("jeha-cashbook-kid",JSON.stringify(k));else if(!/k=/.test(location.hash))k=JSON.parse(localStorage.getItem("jeha-cashbook-kid")||"null")}catch(e){}return KIDS.some(x=>x[0]===k)?k:null})();
+const KID_NAME=KID?KIDS.find(x=>x[0]===KID)[1]:"";
+const DEFAULT_SETTINGS=KID?{family:KID_NAME+"'s pocket money",currency:"",arrival:"",departure:"",people:[KID_NAME],photo:""}:{family:"JEHA Family",currency:"",arrival:"2026-08-10",departure:"2027-01-07",people:["Samer"],photo:""};
 const STARTING_ENTRIES=[
   {date:"2026-09-30",type:"in",desc:"neo balance",amount:3000},
   {date:"2026-10-01",type:"out",desc:"expenses oct",amount:200},
@@ -469,7 +472,7 @@ const STARTING_ENTRIES=[
   {date:"2026-10-12",type:"out",desc:"carpenter",amount:600},
   {date:"2026-10-12",type:"out",desc:"expenses oct",amount:1500}
 ];
-const CACHE_KEY="jeha-cashbook-cache-v1", LOCAL_KEY="jeha-cashbook-local-v1", TAB_KEY="jeha-cashbook-tab";
+const CACHE_KEY="jeha-cashbook-cache-v1"+(KID?"-"+KID:""), LOCAL_KEY="jeha-cashbook-local-v1", TAB_KEY="jeha-cashbook-tab";
 
 const BG_KEY="jeha-cashbook-bg";
 function applyBg(){const v=lsGet(BG_KEY);document.documentElement.style.setProperty("--bgimg",v?`url("${v}")`:"none");document.documentElement.classList.toggle("hasbg",!!v)}
@@ -511,9 +514,9 @@ function monthSummary(mk){
 }
 
 /* ---------- storage: one JSON file in the family's private GitHub store ---------- */
-const OWNER="samergeha83", REPO="cashbook-data", FILE="data.json";
+const OWNER="samergeha83", REPO=KID?"cashbook-"+KID:"cashbook-data", FILE="data.json";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+FILE;
-const KEY_LS="jeha-cashbook-key";
+const KEY_LS=KID?"jeha-cashbook-key-"+KID:"jeha-cashbook-key";
 let KEY=null, SHA=null, ETAG=null, pulling=false, writing=0;
 
 function getKey(){
@@ -521,7 +524,7 @@ function getKey(){
   if(m){lsSet(KEY_LS,m[1]);return m[1]}
   const k=lsGet(KEY_LS);
   // keep the key in the address so "Add to Home Screen" carries it to the app
-  if(k){try{history.replaceState(null,"",location.pathname+location.search+"#k="+k)}catch(e){}}
+  if(k){try{history.replaceState(null,"",location.pathname+location.search+"#"+(KID?"kid="+KID+"&":"")+"k="+k)}catch(e){}}
   return k;
 }
 function b64enc(str){const by=new TextEncoder().encode(str);let bin="";for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)}
@@ -545,6 +548,33 @@ async function pull(useEtag){
 /* Agenda is private: it lives only on this phone and is never sent to the shared family file. */
 async function refreshAgenda(){checkReminders()}
 async function mutateAgenda(fn){const l=S.agenda.map(x=>({...x}));S.agenda=fn(l)||l;lsSet(AG_CACHE,S.agenda);render()}
+const KD={};
+async function pullKids(){
+  if(KID||!KEY)return;
+  await Promise.all(KIDS.map(async([id])=>{
+    try{const r=await fetch("https://api.github.com/repos/"+OWNER+"/cashbook-"+id+"/contents/data.json?t="+Date.now(),{cache:"no-store",headers:hdrs()});
+      if(!r.ok){KD[id]={missing:true};return}
+      const j=await r.json();let t=j.content?b64dec(j.content):"";
+      if(!t&&j.size>0){const r2=await fetch("https://api.github.com/repos/"+OWNER+"/cashbook-"+id+"/contents/data.json?t="+Date.now(),{cache:"no-store",headers:hdrs({Accept:"application/vnd.github.raw+json"})});t=r2.ok?await r2.text():""}
+      const d=JSON.parse(t||"{}");KD[id]={entries:Array.isArray(d.entries)?d.entries:[]}}
+    catch(e){KD[id]=KD[id]||{missing:true}}
+  }));
+  if(S.tab==="home"||S.tab==="kids")render();
+}
+function kidSum(id){const d=KD[id];if(!d||!d.entries)return null;const mk=todayISO().slice(0,7);let bal=0,inM=0,outM=0;
+  for(const e of d.entries){const v=+e.amount||0;bal+=e.type==="in"?v:-v;if((e.date||"").slice(0,7)===mk){if(e.type==="in")inM+=v;else outM+=v}}
+  return{bal,inM,outM,list:d.entries.slice().sort((a,b)=>(b.date+(b.created||0)).localeCompare(a.date+(a.created||0)))}}
+function kidsCard(){
+  if(KID)return "";
+  return `<section class="card"><h2>Pocket money <button class="chip" data-tab-go="kids">Open</button></h2><div class="ledger num">${KIDS.map(([id,n])=>{const k=kidSum(id);return `<div><span>${esc(n)}</span><b>${k?money(k.bal):(KD[id]&&KD[id].missing?"not set up yet":"…")}</b></div>`}).join("")}</div></section>`;
+}
+function kidsView(){
+  return KIDS.map(([id,n])=>{const k=kidSum(id);
+    if(!k)return `<section class="card"><h2>${esc(n)}</h2><p class="note" style="margin:0">${KD[id]&&KD[id].missing?esc(n)+"'s pocket-money book isn't set up yet.":"Loading…"}</p></section>`;
+    return `<section class="card"><h2>${esc(n)} <span class="sub">read only</span></h2>
+      <div class="ledger num"><div class="total"><span>Money left</span><b>${money(k.bal)}</b></div><div><span>Received this month</span><b>${money(k.inM)}</b></div><div><span>Spent this month</span><b>${money(k.outM)}</b></div></div>
+      <div class="list" style="margin-top:8px">${k.list.slice(0,8).map(e=>`<div class="row">${iconFor(e.desc,e.type)}<span class="mid"><b>${esc(e.desc||"")}</b><span>${esc(prettyDate(e.date))}</span></span><span class="amt"><b class="num ${e.type}">${money(e.type==="in"?+e.amount:-e.amount,true)}</b></span></div>`).join("")||`<div class="empty">No entries yet.</div>`}</div></section>`}).join("");
+}
 const MINE=new Set();
 function announceNew(d){
   if(!S.loaded)return;
@@ -591,8 +621,8 @@ async function boot(){
   KEY=getKey();
   if(!KEY){S.mode="nokey";render();return}
   render();
-  await refresh(false);refreshAgenda();
-  setInterval(()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda()}},15000);
+  await refresh(false);refreshAgenda();pullKids();
+  setInterval(()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda();pullKids()}},15000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refresh(false);refreshAgenda()}});
   window.addEventListener("pageshow",()=>{refresh(false);refreshAgenda()});
 }
@@ -773,13 +803,13 @@ function render(){
   if(st.photo){pb.style.backgroundImage="url('"+st.photo+"')";pb.firstElementChild&&(pb.firstElementChild.style.display="none")}
   else{pb.style.backgroundImage="";pb.firstElementChild&&(pb.firstElementChild.style.display="")}
   $("#syncDot").className="dot"+(S.mode==="shared"?" on":"");
-  $("#syncText").textContent=({shared:"Shared · saves for the whole family",offline:"Offline · showing the last saved copy",nokey:"Not connected · open the family link",badkey:"Family link not working"})[S.mode]||"Connecting…";
+  $("#syncText").textContent=({shared:KID?"Saved · Mum and Dad can see it":"Shared · saves for the whole family",offline:"Offline · showing the last saved copy",nokey:"Not connected · open the family link",badkey:"Family link not working"})[S.mode]||"Connecting…";
   if(!S.month)S.month=todayISO().slice(0,7);
-  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===(S.tab==="ledger"?"home":S.tab)));
+  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===((S.tab==="ledger"||S.tab==="kids")?"home":S.tab)));
   // don't wipe a field someone is typing in when live data arrives
   const a=document.activeElement;
   if(a&&$("#screen").contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName))return;
-  const fn={home:homeView,ledger:ledgerView,report:reportView,agenda:agendaView,settings:settingsView}[S.tab]||homeView;
+  const fn={kids:kidsView,home:homeView,ledger:ledgerView,report:reportView,agenda:agendaView,settings:settingsView}[S.tab]||homeView;
   $("#screen").innerHTML=((S.mode==="nokey"||S.mode==="badkey")&&!S.entries.length)?emptyState():fn();
 }
 
@@ -817,6 +847,7 @@ function homeView(){
       <button class="btn-in" data-act="add-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17M16 17H7V8"/></svg>Money in</button>
     </div>
   </section>
+  ${kidsCard()}
   ${countdownCard()}
   <section class="card">
     <h2>Latest entries <button class="chip" data-tab-go="ledger">Open ledger</button></h2>
@@ -933,7 +964,7 @@ function settingsView(){
     <div class="field" style="margin-bottom:12px"><label>Background picture</label><div class="btnrow"><button class="btn ghost" data-act="bg">${lsGet(BG_KEY)?"Change picture":"Choose picture"}</button>${lsGet(BG_KEY)?`<button class="btn danger" data-act="bg-remove">Remove</button>`:""}</div><span class="hint">Shown faintly behind every screen, only on this phone.</span></div>
     <div class="skins">${SKINS.map(([v,n,w])=>`<button class="skinpick ${cur===v?"on":""}" data-act="skin" data-v="${v}" aria-pressed="${cur===v}"><span class="sw" style="--a:var(--sw-${w}-a);--b:var(--sw-${w}-b)"></span>${n}</button>`).join("")}</div>
   </section>
-  <section class="card">
+  ${KID?"":`<section class="card">
     <h2>Family</h2>
     <form class="form" id="settingsForm">
       <div class="field"><label for="sFamily">Name shown at the top</label><input id="sFamily" value="${esc(st.family)}" maxlength="40"></div>
@@ -944,7 +975,7 @@ function settingsView(){
       <div class="field"><label for="sDeparture">Day to go</label><input type="date" id="sDeparture" value="${esc(st.departure)}"></div>
       <button class="btn" type="submit">Save settings</button>
     </form>
-  </section>
+  </section>`}
   <section class="card">
     <h2>Family photo</h2>
     <div class="btnrow"><button class="btn ghost" data-act="photo">Choose photo</button>${st.photo?`<button class="btn danger" data-act="photo-remove">Remove photo</button>`:""}</div>
@@ -984,7 +1015,7 @@ function openEntry(entry){
     </form></div></div>`;
   const form=$("#entryForm");
   const hint=()=>{const d=$("#eDate").value,h=$("#dateHint");
-    if(e.type==="in"&&d&&Number(d.slice(8))>10){h.textContent="Money in is normally dated between the 1st and the 10th.";h.className="hint warn"}
+    if(!KID&&e.type==="in"&&d&&Number(d.slice(8))>10){h.textContent="Money in is normally dated between the 1st and the 10th.";h.className="hint warn"}
     else{h.textContent="";h.className="hint"}};
   form.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{e.type=b.dataset.type;form.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("on",x===b));hint()});
   form.querySelectorAll("[data-by]").forEach(b=>b.onclick=()=>{e.by=b.dataset.by;form.querySelectorAll("[data-by]").forEach(x=>x.classList.toggle("on",x===b))});
@@ -1170,7 +1201,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="next"){S.month=shiftMonth(S.month,1);render()}
   else if(a==="photo")$("#photoInput").click();
   else if(a==="photo-remove"){try{await writeSettings({...S.settings,photo:""});toast("Photo removed")}catch(err){toast(failMsg(err))}}
-  else if(a==="connect"){const v=($("#linkIn")&&$("#linkIn").value||"").trim();const m=v.match(/k=([A-Za-z0-9_]+)/)||v.match(/^([A-Za-z0-9_]{30,})$/);if(!m){toast("That doesn't look like the family link.");return}lsSet(KEY_LS,m[1]);location.replace(location.pathname+"#k="+m[1]);location.reload()}
+  else if(a==="connect"){const v=($("#linkIn")&&$("#linkIn").value||"").trim();const m=v.match(/k=([A-Za-z0-9_]+)/)||v.match(/^([A-Za-z0-9_]{30,})$/);if(!m){toast("That doesn't look like the family link.");return}const kd=v.match(/kid=([a-z]+)/);location.replace(location.pathname+"#"+(kd?"kid="+kd[1]+"&":"")+"k="+m[1]);location.reload()}
 });
 document.addEventListener("submit",async ev=>{
   if(ev.target.id!=="settingsForm")return;
