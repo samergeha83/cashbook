@@ -67,6 +67,13 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .dot.on{background:var(--gold)}
 .photo{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--surface);box-shadow:var(--shadow);background:var(--accent-soft) center/cover no-repeat;display:grid;place-items:center;color:var(--accent);padding:0}
 .photo svg{width:22px;height:22px}
+.eye{width:40px;height:40px;border-radius:50%;flex:none;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer}
+.eye svg{width:22px;height:22px}
+.eye:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eye .shut{display:none}
+:root.hide-money .eye .open{display:none}
+:root.hide-money .eye .shut{display:block}
+:root.hide-money :is(.big.num,.ledger b,.amt .num,.v.num,.sub.num,.equation){filter:blur(7px);user-select:none}
 
 .screen{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--surface);border-radius:16px;padding:20px;border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -432,6 +439,10 @@ html.hasbg .card,html.hasbg .hero{background-color:color-mix(in oklab,var(--surf
       <h1 id="familyName">JEHA Family</h1>
       <small><i class="dot" id="syncDot"></i><span id="syncText">Opening the cashbook…</span></small>
     </div>
+    <button class="eye" id="eyeBtn" aria-label="Hide amounts" aria-pressed="false">
+      <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg class="shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+    </button>
     <button class="photo" id="photoBtn" aria-label="Change family photo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
@@ -1265,6 +1276,9 @@ $("#bgInput").onchange=ev=>{
     try{localStorage.setItem(BG_KEY,JSON.stringify(c.toDataURL(img.width*img.height>0&&f.type==="image/png"?"image/png":"image/jpeg",0.85)));applyBg();render();toast("Background set")}catch(e){toast("That picture is too big. Try a smaller one.")}
   };img.onerror=()=>toast("That picture couldn't be opened.");img.src=r.result};r.readAsDataURL(f)};
 $("#photoBtn").onclick=()=>$("#photoInput").click();
+function applyHide(on){document.documentElement.classList.toggle("hide-money",on);const b=$("#eyeBtn");b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Show amounts":"Hide amounts")}
+applyHide(lsGet("jeha-cashbook-hide")===true);
+$("#eyeBtn").onclick=()=>{const on=!document.documentElement.classList.contains("hide-money");lsSet("jeha-cashbook-hide",on);applyHide(on)};
 $("#photoInput").onchange=async ev=>{
   const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
   try{const photo=await shrinkPhoto(f);await writeSettings({...S.settings,photo});toast("Photo updated")}
